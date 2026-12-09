@@ -968,8 +968,20 @@
       return backtrack(0);
     }
 
+    // 每關的池塘佈局不可重複：若產生出和前面關卡相同的佈局，就換下一個種子重新產生
+    const usedWaterLayouts = new Set();
     LEVELS.forEach((lvl, index) => {
-      const generated = solveTilingAndWater(index * 11 + 3);
+      let seed = index * 11 + 3;
+      let generated = solveTilingAndWater(seed);
+      for (let tries = 0; generated && tries < 60; tries++) {
+        const layoutKey = Array.from(generated.waterSet).sort().join('|');
+        if (!usedWaterLayouts.has(layoutKey)) {
+          usedWaterLayouts.add(layoutKey);
+          break;
+        }
+        seed += 1;
+        generated = solveTilingAndWater(seed);
+      }
       if (generated) {
         lvl.water = Array.from(generated.waterSet);
         const solMap = {};
@@ -2040,9 +2052,10 @@
               authSubmitBtn.textContent = '建立帳號並開始遊戲';
               return;
             }
+            // 先設好暱稱：登入成功的瞬間會自動建立雲端檔案，必須已經用上玩家輸入的暱稱
+            state.nickname = nicknameInput;
             const cred = await createUserWithEmailAndPassword(auth, email, password);
             await updateProfile(cred.user, { displayName: nicknameInput });
-            state.nickname = nicknameInput;
             state.user = cred.user;
             await syncUserAndLeaderboardToCloud();
           } else {
@@ -2051,6 +2064,7 @@
             state.nickname = cred.user.displayName || email.split('@')[0];
           }
         } catch (err) {
+          if (!auth.currentUser) state.nickname = '';
           console.error('驗證錯誤:', err);
           let friendlyMsg = '帳號驗證失敗，請檢查輸入資料。';
           if (err.code === 'auth/email-already-in-use') friendlyMsg = '此電子信箱已被註冊，請切換至「帳號登入」！';
@@ -2100,6 +2114,8 @@
         }
 
         try {
+          // 先設好暱稱：登入成功的瞬間會自動建立雲端檔案，必須已經用上訪客暱稱
+          state.nickname = guestName;
           let cred;
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             cred = await signInWithCustomToken(auth, __initial_auth_token);
@@ -2110,6 +2126,7 @@
           state.nickname = guestName;
           await syncUserAndLeaderboardToCloud();
         } catch (err) {
+          if (!auth.currentUser) state.nickname = '';
           console.error('訪客登入失敗:', err);
           showAuthError('無法建立訪客連線，請檢查網路狀態或 Firebase 設定。');
         }
