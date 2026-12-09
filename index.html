@@ -35,17 +35,12 @@
 
     /* 桌面木紋質感邊框 */
     .board-frame {
-      background: linear-gradient(145deg, #d99b52, #b87732);
-      box-shadow:
-        0 14px 28px rgba(45, 25, 8, 0.38),
-        inset 0 2px 4px rgba(255, 236, 200, 0.55),
-        inset 0 -4px 8px rgba(78, 42, 12, 0.5);
-      border: 3px solid #7c4718;
+      background: radial-gradient(circle at 50% 40%, #fde3b4 0%, #f9c47c 70%, #f3a95c 100%);
+      box-shadow: 0 10px 24px rgba(120, 60, 10, 0.22);
     }
 
     .board-inner {
-      background: radial-gradient(circle at center, #edd9ab 0%, #d4ba82 100%);
-      box-shadow: inset 0 5px 14px rgba(65, 38, 12, 0.42);
+      background: transparent;
     }
 
     /* 水波紋動畫 */
@@ -255,7 +250,7 @@
           <h2 class="font-black text-xs sm:text-sm text-amber-950 flex items-center gap-1.5">
             <span>🔍</span> 草原生存法則檢核
           </h2>
-          <span id="placedCounter" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 / 6 片</span>
+          <span id="placedCounter" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 / 7 片</span>
         </div>
 
         <ul id="ruleChecklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 text-xs">
@@ -284,7 +279,7 @@
             <span class="status-icon text-sm leading-none mt-0.5">⏳</span>
             <div>
               <p class="font-bold text-amber-950">唯一解答完整拼滿</p>
-              <p class="text-[11px] text-amber-800/80">1鱷魚＋2長頸鹿＋3大象（共4隻大象）6片填滿19格</p>
+              <p class="text-[11px] text-amber-800/80">1鱷魚＋2長頸鹿＋4大象共7片填滿19格</p>
             </div>
           </li>
         </ul>
@@ -298,7 +293,7 @@
       <!-- 桌面版操作提示卡 -->
       <div class="bg-amber-900/10 rounded-xl p-3 text-xs text-amber-950/85 space-y-1 border border-amber-900/15 hidden lg:block">
         <p class="font-bold text-amber-950">🎮 操作小技巧：</p>
-        <p>• 地上水格與陸地固定不變，點選右側 6 片動物拼圖放入棋盤。</p>
+        <p>• 地上水格與陸地固定不變，點選右側 7 片動物拼圖放入棋盤。</p>
         <p>• 按 <kbd class="px-1.5 py-0.5 bg-white rounded border border-amber-400 font-mono font-bold">R</kbd> 鍵、滑鼠右鍵、滾輪或旋轉鈕可旋轉 60°。</p>
         <p>• 岩石與草植物附於拼圖塊上，可放置在陸地上或水中。</p>
       </div>
@@ -307,24 +302,23 @@
     <!-- 中央：固定地形六邊形非洲草原遊戲盤 -->
     <section class="lg:col-span-5 order-1 lg:order-2 flex flex-col items-center justify-center">
       <div class="board-frame p-2.5 sm:p-4 rounded-[1.8rem] sm:rounded-[2.2rem] w-full max-w-[355px] sm:max-w-[445px] lg:max-w-[475px] aspect-square flex items-center justify-center relative">
-        <div class="w-2.5 h-2.5 rounded-full bg-amber-200/70 border border-amber-900 absolute top-3 left-3 shadow-inner"></div>
-        <div class="w-2.5 h-2.5 rounded-full bg-amber-200/70 border border-amber-900 absolute top-3 right-3 shadow-inner"></div>
-        <div class="w-2.5 h-2.5 rounded-full bg-amber-200/70 border border-amber-900 absolute bottom-3 left-3 shadow-inner"></div>
-        <div class="w-2.5 h-2.5 rounded-full bg-amber-200/70 border border-amber-900 absolute bottom-3 right-3 shadow-inner"></div>
 
         <div class="board-inner w-full h-full rounded-[1.35rem] sm:rounded-[1.6rem] p-1 sm:p-2 flex items-center justify-center relative overflow-hidden">
           <svg id="boardSvg" viewBox="-235 -235 470 470" class="w-full h-full touch-none cursor-pointer">
             <defs>
-              <radialGradient id="landGrad" cx="40%" cy="35%" r="70%">
-                <stop offset="0%" stop-color="#f3c68f" />
-                <stop offset="65%" stop-color="#e2aa68" />
-                <stop offset="100%" stop-color="#cb8f4b" />
-              </radialGradient>
-              <radialGradient id="waterGrad" cx="45%" cy="40%" r="65%">
-                <stop offset="0%" stop-color="#38bdf8" />
-                <stop offset="60%" stop-color="#0284c7" />
-                <stop offset="100%" stop-color="#0369a1" />
-              </radialGradient>
+              <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde4bb" />
+                <stop offset="100%" stop-color="#f7cd8f" />
+              </linearGradient>
+              <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5fd6fa" />
+                <stop offset="55%" stop-color="#2bb7ef" />
+                <stop offset="100%" stop-color="#1a9fe0" />
+              </linearGradient>
+              <linearGradient id="trayGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fbbd6a" />
+                <stop offset="100%" stop-color="#f39b45" />
+              </linearGradient>
               <filter id="pieceShadow" x="-15%" y="-15%" width="130%" height="130%">
                 <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#291705" flood-opacity="0.35"/>
               </filter>
@@ -345,7 +339,7 @@
       </div>
     </section>
 
-    <!-- 右側（桌面版）/ 底部固定停駐列（手機版）：旋轉控制 + 6 片拼圖托盤 -->
+    <!-- 右側（桌面版）/ 底部固定停駐列（手機版）：旋轉控制 + 7 片拼圖托盤 -->
     <section class="lg:col-span-4 order-2 lg:order-3 mobile-bottom-dock lg:bg-amber-50/85 lg:backdrop-blur-md lg:rounded-2xl lg:p-3.5 lg:border-2 lg:border-amber-800/25 lg:shadow-md">
       <!-- 控制列：旋轉與狀態 -->
       <div class="flex items-center justify-between gap-2 mb-1.5 lg:mb-2.5">
@@ -370,7 +364,7 @@
         <span class="text-[11px] font-bold text-amber-800 bg-amber-200/70 px-2 py-0.5 rounded-lg">點擊選取・再點旋轉</span>
       </div>
 
-      <!-- 6 片拼圖卡片 -->
+      <!-- 7 片拼圖卡片 -->
       <div id="pieceTray" class="mobile-tray-scroll lg:grid lg:grid-cols-2 lg:gap-2.5"></div>
     </section>
 
@@ -555,7 +549,7 @@
       <div class="space-y-3 text-sm text-amber-950 leading-relaxed">
         <div class="bg-white/85 p-3 rounded-2xl border border-amber-200">
           <h3 class="font-black text-amber-900 mb-1">📦 內容物與固定遊戲盤</h3>
-          <p><strong>內容物：</strong>1 個帶有透明蓋的遊戲盤、<strong>6 個透明拼圖塊（1 片鱷魚、2 片長頸鹿、3 片大象，其中 1 片大象拼塊載有 2 隻大象，共 4 隻大象；部分附有岩石與草植物）</strong>、挑戰題本。</p>
+          <p><strong>內容物：</strong>1 個帶有透明蓋的遊戲盤、<strong>7 個透明拼圖塊（1 片鱷魚、2 片長頸鹿、4 片大象，鱷魚拼塊附有岩石與草叢）</strong>、挑戰題本。</p>
           <p class="mt-1"><strong>遊戲人數：</strong>1 人自行解題，或 2 人輪流解題開啟親子、朋友共玩的模式。遊戲盤上的 <strong>藍色水面格（9 格）</strong> 與 <strong>沙色陸地格（10 格）</strong> 固定不變。</p>
         </div>
 
@@ -691,10 +685,11 @@
       return { x, y };
     }
 
+    // 平頂六邊形（與實體遊戲盤相同：上下為平邊、左右為尖角，格子成直欄排列）
     function getHexPoints(cx, cy, size = HEX_SIZE) {
       const pts = [];
       for (let i = 0; i < 6; i++) {
-        const angleDeg = 60 * i - 30;
+        const angleDeg = 60 * i;
         const angleRad = (Math.PI / 180) * angleDeg;
         const px = cx + size * Math.cos(angleRad);
         const py = cy + size * Math.sin(angleRad);
@@ -702,6 +697,36 @@
       }
       return pts.join(' ');
     }
+
+    function hexCorner(cx, cy, size, i) {
+      const a = (Math.PI / 180) * 60 * i;
+      return [cx + size * Math.cos(a), cy + size * Math.sin(a)];
+    }
+
+    // 畫出一片透明拼圖：同一片的格子連成一整塊，只描外框（第 i 條邊朝向 DIRS[(i + 5) % 6]）
+    function pieceShapeSVG(cells, size, opt) {
+      const keys = new Set(cells.map(c => hexKey(c.q, c.r)));
+      let fills = '';
+      let d = '';
+      for (const c of cells) {
+        const { x, y } = axialToPixel(c.q, c.r, size);
+        fills += `<polygon points="${getHexPoints(x, y, size + 0.8)}" fill="${opt.fill}"/>`;
+        for (let i = 0; i < 6; i++) {
+          const nd = DIRS[(i + 5) % 6];
+          if (keys.has(hexKey(c.q + nd.q, c.r + nd.r))) continue;
+          const [x1, y1] = hexCorner(x, y, size, i);
+          const [x2, y2] = hexCorner(x, y, size, (i + 1) % 6);
+          d += `M${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}`;
+        }
+      }
+      return `
+        <g opacity="${opt.fillOpacity}">${fills}</g>
+        ${opt.outerStroke ? `<path d="${d}" fill="none" stroke="${opt.outerStroke}" stroke-width="${opt.outerWidth}" stroke-linecap="round"/>` : ''}
+        <path d="${d}" fill="none" stroke="${opt.stroke}" stroke-width="${opt.strokeWidth}" stroke-linecap="round" ${opt.dash ? `stroke-dasharray="${opt.dash}"` : ''}/>
+      `;
+    }
+
+    const GLASS_STYLE = { fill: '#ffffff', fillOpacity: 0.26, outerStroke: 'rgba(146, 64, 14, 0.35)', outerWidth: 6, stroke: 'rgba(255, 255, 255, 0.95)', strokeWidth: 2.6 };
 
     // 順時針旋轉 60 度（與 DIRS 順時針索引完全對應）
     function rotateCoordCW(q, r, steps = 1) {
@@ -717,7 +742,9 @@
       return { q: nq, r: nr };
     }
 
-    // 依實體盒裝內容固定為 6 個透明拼圖塊：1 片鱷魚、2 片長頸鹿、3 片大象（其中 1 片載有 2 隻大象，共 4 隻大象），總格數 3+3+3+4+3+3 = 19 格
+    // 依官方教學影片中的實體拼圖固定為 7 個透明拼圖塊（動物都面向 dir 0，喝水格就是牠面對的相鄰格）：
+    // 鱷魚 3 格（鱷魚＋岩石＋草叢，彎折）、長頸鹿 A 3 格（直線）、長頸鹿 B 2 格、
+    // 大象 A 3 格（彎折）、大象 B 3 格（大象 A 的鏡像）、大象 C 3 格（三角）、大象 D 2 格，總格數 19 格
     const PIECES_DEF = [
       {
         id: 'croc',
@@ -727,8 +754,31 @@
         stroke: '#047857',
         cells: [
           { q: 0, r: 0, feature: 'crocodile', dir: 0 },
-          { q: 1, r: 0, feature: 'clear' },
-          { q: 0, r: 1, feature: 'bush' }
+          { q: 1, r: 0, feature: 'rock' },
+          { q: 1, r: 1, feature: 'bush' }
+        ]
+      },
+      {
+        id: 'gir1',
+        name: '長頸鹿 A',
+        type: 'giraffe',
+        tint: 'rgba(251, 191, 36, 0.26)',
+        stroke: '#b45309',
+        cells: [
+          { q: 0, r: 0, feature: 'giraffe', dir: 0 },
+          { q: 0, r: -1, feature: 'clear' },
+          { q: 0, r: -2, feature: 'bush' }
+        ]
+      },
+      {
+        id: 'gir2',
+        name: '長頸鹿 B',
+        type: 'giraffe',
+        tint: 'rgba(251, 191, 36, 0.26)',
+        stroke: '#b45309',
+        cells: [
+          { q: 0, r: 0, feature: 'giraffe', dir: 0 },
+          { q: -1, r: 0, feature: 'clear' }
         ]
       },
       {
@@ -740,7 +790,7 @@
         cells: [
           { q: 0, r: 0, feature: 'elephant', dir: 0 },
           { q: 1, r: 0, feature: 'clear' },
-          { q: 0, r: -1, feature: 'bush' }
+          { q: 0, r: -1, feature: 'clear' }
         ]
       },
       {
@@ -752,44 +802,30 @@
         cells: [
           { q: 0, r: 0, feature: 'elephant', dir: 0 },
           { q: 1, r: 0, feature: 'clear' },
-          { q: 1, r: -1, feature: 'rock' }
+          { q: -1, r: 1, feature: 'clear' }
         ]
       },
       {
         id: 'ele3',
-        name: '大象 C（雙象）',
+        name: '大象 C',
         type: 'elephant',
         tint: 'rgba(148, 163, 184, 0.28)',
         stroke: '#475569',
         cells: [
           { q: 0, r: 0, feature: 'elephant', dir: 0 },
           { q: 1, r: 0, feature: 'clear' },
-          { q: -1, r: 1, feature: 'elephant', dir: 2 },
-          { q: -1, r: 0, feature: 'clear' }
+          { q: 1, r: -1, feature: 'clear' }
         ]
       },
       {
-        id: 'gir1',
-        name: '長頸鹿 A',
-        type: 'giraffe',
-        tint: 'rgba(251, 191, 36, 0.26)',
-        stroke: '#b45309',
+        id: 'ele4',
+        name: '大象 D',
+        type: 'elephant',
+        tint: 'rgba(148, 163, 184, 0.28)',
+        stroke: '#475569',
         cells: [
-          { q: 0, r: 0, feature: 'giraffe', dir: 0 },
-          { q: 1, r: 0, feature: 'clear' },
-          { q: 1, r: -1, feature: 'bush' }
-        ]
-      },
-      {
-        id: 'gir2',
-        name: '長頸鹿 B',
-        type: 'giraffe',
-        tint: 'rgba(251, 191, 36, 0.26)',
-        stroke: '#b45309',
-        cells: [
-          { q: 0, r: 0, feature: 'giraffe', dir: 0 },
-          { q: 1, r: 0, feature: 'clear' },
-          { q: 0, r: 1, feature: 'rock' }
+          { q: 0, r: 0, feature: 'elephant', dir: 0 },
+          { q: 1, r: 0, feature: 'clear' }
         ]
       }
     ];
@@ -950,33 +986,34 @@
       return solutions;
     }
 
-    // 10 道固定關卡：答案與鎖定片皆為預先算好的固定資料（6 片實體拼圖版本）。
+    // 10 道固定關卡：答案與鎖定片皆為預先算好的固定資料（7 片實體拼圖版本）。
+    // 第 1 關即官方教學影片的示範題（鎖定長頸鹿 A 與大象 D），其唯一解與影片公布的解答相同。
     // 每一關都經窮舉驗證「只有 1 種擺法能過關」，且 10 關答案互不相同。
     const FIXED_LEVEL_DATA = [
-        { solution: { croc: { q: 0, r: -2, rot: 0 }, ele1: { q: -2, r: 2, rot: 0 }, ele2: { q: 1, r: -1, rot: 0 }, ele3: { q: 0, r: 1, rot: 5 }, gir1: { q: -2, r: 0, rot: 0 }, gir2: { q: 1, r: 0, rot: 0 } }, fixedPieces: ["croc", "ele2", "ele3", "gir2"] },
-        { solution: { croc: { q: 1, r: -2, rot: 4 }, ele1: { q: -2, r: 2, rot: 0 }, ele2: { q: 0, r: 1, rot: 2 }, ele3: { q: 1, r: 1, rot: 4 }, gir1: { q: 1, r: -1, rot: 0 }, gir2: { q: -1, r: -1, rot: 5 } }, fixedPieces: ["croc", "ele2", "ele3", "gir1"] },
-        { solution: { croc: { q: 0, r: -2, rot: 0 }, ele1: { q: 0, r: 1, rot: 2 }, ele2: { q: -2, r: 0, rot: 0 }, ele3: { q: 1, r: 1, rot: 4 }, gir1: { q: -1, r: 1, rot: 3 }, gir2: { q: 2, r: -2, rot: 5 } }, fixedPieces: ["croc", "ele3", "gir1", "gir2"] },
-        { solution: { croc: { q: 1, r: -2, rot: 4 }, ele1: { q: -2, r: 2, rot: 0 }, ele2: { q: -2, r: 0, rot: 0 }, ele3: { q: 0, r: 1, rot: 5 }, gir1: { q: 1, r: 1, rot: 1 }, gir2: { q: 2, r: -2, rot: 5 } }, fixedPieces: ["croc", "gir1", "gir2"] },
-        { solution: { croc: { q: 1, r: -2, rot: 4 }, ele1: { q: 0, r: 1, rot: 2 }, ele2: { q: 1, r: -1, rot: 0 }, ele3: { q: 1, r: 1, rot: 4 }, gir1: { q: -2, r: 0, rot: 0 }, gir2: { q: -2, r: 2, rot: 2 } }, fixedPieces: ["croc", "ele2", "gir2"] },
-        { solution: { croc: { q: 0, r: -2, rot: 0 }, ele1: { q: -2, r: 2, rot: 0 }, ele2: { q: 1, r: 1, rot: 1 }, ele3: { q: 0, r: 1, rot: 5 }, gir1: { q: 1, r: -1, rot: 0 }, gir2: { q: -1, r: -1, rot: 5 } }, fixedPieces: ["croc", "ele2", "gir1"] },
-        { solution: { croc: { q: 2, r: 0, rot: 4 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: -2, r: 0, rot: 0 }, ele3: { q: 0, r: -1, rot: 2 }, gir1: { q: -1, r: 1, rot: 3 }, gir2: { q: 0, r: 1, rot: 5 } }, fixedPieces: ["ele2", "gir2"] },
-        { solution: { croc: { q: 2, r: 0, rot: 4 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: -1, r: 1, rot: 3 }, ele3: { q: 0, r: -1, rot: 2 }, gir1: { q: 0, r: 1, rot: 4 }, gir2: { q: -1, r: -1, rot: 5 } }, fixedPieces: ["gir1", "gir2"] },
-        { solution: { croc: { q: 2, r: 0, rot: 4 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: 0, r: 1, rot: 4 }, ele3: { q: 0, r: -1, rot: 2 }, gir1: { q: -2, r: 0, rot: 0 }, gir2: { q: -2, r: 2, rot: 2 } }, fixedPieces: ["ele2", "gir1"] },
-        { solution: { croc: { q: 2, r: 0, rot: 4 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: -2, r: 0, rot: 0 }, ele3: { q: 0, r: -1, rot: 2 }, gir1: { q: 0, r: 1, rot: 4 }, gir2: { q: -2, r: 2, rot: 2 } }, fixedPieces: ["ele2", "gir1"] }
+        { solution: { croc: { q: 1, r: -2, rot: 0 }, gir1: { q: -1, r: 1, rot: 5 }, gir2: { q: 0, r: -1, rot: 5 }, ele1: { q: 0, r: 1, rot: 5 }, ele2: { q: -2, r: 2, rot: 2 }, ele3: { q: -2, r: 0, rot: 0 }, ele4: { q: 1, r: 1, rot: 1 } }, fixedPieces: ["gir1", "ele4"] },
+        { solution: { croc: { q: 1, r: -2, rot: 0 }, gir1: { q: -2, r: 0, rot: 5 }, gir2: { q: 0, r: 1, rot: 2 }, ele1: { q: 0, r: -1, rot: 4 }, ele2: { q: -1, r: 1, rot: 1 }, ele3: { q: 1, r: 1, rot: 1 }, ele4: { q: -2, r: 2, rot: 2 } }, fixedPieces: ["gir2", "ele2"] },
+        { solution: { croc: { q: 0, r: -2, rot: 5 }, gir1: { q: -1, r: 1, rot: 5 }, gir2: { q: 1, r: 0, rot: 3 }, ele1: { q: -2, r: 0, rot: 5 }, ele2: { q: 2, r: -2, rot: 5 }, ele3: { q: 0, r: 1, rot: 5 }, ele4: { q: -2, r: 2, rot: 0 } }, fixedPieces: ["croc", "gir2"] },
+        { solution: { croc: { q: -1, r: 2, rot: 3 }, gir1: { q: -2, r: 0, rot: 5 }, gir2: { q: 1, r: 1, rot: 1 }, ele1: { q: 0, r: -1, rot: 5 }, ele2: { q: -1, r: 1, rot: 2 }, ele3: { q: 1, r: -1, rot: 0 }, ele4: { q: 1, r: 0, rot: 0 } }, fixedPieces: ["ele3", "ele4"] },
+        { solution: { croc: { q: 2, r: -1, rot: 5 }, gir1: { q: -2, r: 2, rot: 0 }, gir2: { q: -1, r: 1, rot: 2 }, ele1: { q: 0, r: 1, rot: 5 }, ele2: { q: -1, r: -1, rot: 1 }, ele3: { q: 0, r: -1, rot: 5 }, ele4: { q: 2, r: -2, rot: 3 } }, fixedPieces: ["gir1", "ele4"] },
+        { solution: { croc: { q: 2, r: 0, rot: 3 }, gir1: { q: -2, r: 0, rot: 5 }, gir2: { q: -1, r: 1, rot: 3 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: -2, r: 2, rot: 2 }, ele3: { q: 0, r: -1, rot: 4 }, ele4: { q: 1, r: 1, rot: 4 } }, fixedPieces: ["ele1", "ele3"] },
+        { solution: { croc: { q: 2, r: -1, rot: 5 }, gir1: { q: -2, r: 0, rot: 5 }, gir2: { q: 0, r: -1, rot: 1 }, ele1: { q: -2, r: 2, rot: 0 }, ele2: { q: 0, r: 1, rot: 5 }, ele3: { q: 2, r: -2, rot: 3 }, ele4: { q: 1, r: 0, rot: 3 } }, fixedPieces: ["ele4"] },
+        { solution: { croc: { q: 0, r: 0, rot: 5 }, gir1: { q: -2, r: 2, rot: 0 }, gir2: { q: -1, r: 1, rot: 5 }, ele1: { q: 1, r: 0, rot: 0 }, ele2: { q: 2, r: -2, rot: 5 }, ele3: { q: 0, r: -1, rot: 2 }, ele4: { q: 1, r: 1, rot: 4 } }, fixedPieces: ["croc"] },
+        { solution: { croc: { q: -2, r: 1, rot: 2 }, gir1: { q: 1, r: 0, rot: 1 }, gir2: { q: 1, r: 1, rot: 4 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: 0, r: -1, rot: 2 }, ele3: { q: -2, r: 2, rot: 0 }, ele4: { q: 0, r: 1, rot: 5 } }, fixedPieces: ["gir1"] },
+        { solution: { croc: { q: -1, r: 0, rot: 2 }, gir1: { q: -2, r: 2, rot: 0 }, gir2: { q: 1, r: 1, rot: 1 }, ele1: { q: -1, r: 1, rot: 5 }, ele2: { q: 1, r: 0, rot: 0 }, ele3: { q: 1, r: -1, rot: 2 }, ele4: { q: 2, r: -2, rot: 5 } }, fixedPieces: ["ele3"] }
     ];
 
     function buildVerifiedLevels() {
       const levelSpecs = [
-        { id: 1, title: '第 1 關：初探草原', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 4 },
-        { id: 2, title: '第 2 關：雙池分界', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 4 },
-        { id: 3, title: '第 3 關：綠洲水源', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 4 },
-        { id: 4, title: '第 4 關：蜿蜒河道', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', targetClues: 3 },
-        { id: 5, title: '第 5 關：三潭映月', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', targetClues: 3 },
-        { id: 6, title: '第 6 關：岸邊守望', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', targetClues: 3 },
-        { id: 7, title: '第 7 關：迷霧沼澤', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', targetClues: 2 },
-        { id: 8, title: '第 8 關：危機四伏', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', targetClues: 2 },
-        { id: 9, title: '第 9 關：隱匿獵手', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', targetClues: 2 },
-        { id: 10, title: '第 10 關：草原王者', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', targetClues: 2 }
+        { id: 1, title: '第 1 關：初探草原', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 2 },
+        { id: 2, title: '第 2 關：雙池分界', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 2 },
+        { id: 3, title: '第 3 關：綠洲水源', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 2 },
+        { id: 4, title: '第 4 關：蜿蜒河道', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', targetClues: 2 },
+        { id: 5, title: '第 5 關：三潭映月', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', targetClues: 2 },
+        { id: 6, title: '第 6 關：岸邊守望', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', targetClues: 2 },
+        { id: 7, title: '第 7 關：迷霧沼澤', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', targetClues: 1 },
+        { id: 8, title: '第 8 關：危機四伏', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', targetClues: 1 },
+        { id: 9, title: '第 9 關：隱匿獵手', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', targetClues: 1 },
+        { id: 10, title: '第 10 關：草原王者', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', targetClues: 1 }
       ];
 
       return levelSpecs.map((spec, idx) => ({
@@ -1271,46 +1308,32 @@
       const evalRes = evaluateBoardState();
       updateChecklistUI(evalRes);
 
+      // 仿實體遊戲盤：橘色六角托盤 + 一格格凹槽（藍色水格、淺杏色陸地）
       let terrainHtml = '';
+      const traySide = [], trayTop = [], trayStep = [];
+      for (const h of BOARD_HEXES) {
+        const { x, y } = axialToPixel(h.q, h.r);
+        traySide.push(`<polygon points="${getHexPoints(x, y + 8, HEX_SIZE + 13)}" fill="#d9772c"/>`);
+        trayTop.push(`<polygon points="${getHexPoints(x, y, HEX_SIZE + 13)}" fill="url(#trayGrad)"/>`);
+        trayStep.push(`<polygon points="${getHexPoints(x, y, HEX_SIZE + 6)}" fill="#f29a47"/>`);
+      }
+      terrainHtml += traySide.join('') + trayTop.join('') + trayStep.join('');
+
       for (const h of BOARD_HEXES) {
         const { x, y } = axialToPixel(h.q, h.r);
         const isWater = FIXED_WATER_SET.has(h.key);
-        const pts = getHexPoints(x, y, HEX_SIZE - 1.2);
-
         if (isWater) {
           terrainHtml += `
-            <g>
-              <polygon points="${pts}" fill="url(#waterGrad)" stroke="#075985" stroke-width="2" />
-              <ellipse cx="${x}" cy="${y}" rx="18" ry="10" fill="none" stroke="#bae6fd" stroke-width="1.4" stroke-dasharray="6 4" class="water-shimmer"/>
-            </g>
+            <polygon points="${getHexPoints(x, y, HEX_SIZE - 2.5)}" fill="#1386c8"/>
+            <polygon points="${getHexPoints(x, y + 1.2, HEX_SIZE - 6.5)}" fill="url(#waterGrad)"/>
+            <polygon points="${getHexPoints(x, y + 1.2, HEX_SIZE - 11)}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6"/>
           `;
         } else {
           terrainHtml += `
-            <g>
-              <polygon points="${pts}" fill="url(#landGrad)" stroke="#9a642c" stroke-width="2" />
-              <path d="M${x-8},${y+6} L${x-6},${y+1} M${x-5},${y+6} L${x-4},${y+2} M${x+7},${y-5} L${x+9},${y-9}"
-                    stroke="#7c4718" stroke-width="1.3" stroke-linecap="round" opacity="0.35"/>
-            </g>
+            <polygon points="${getHexPoints(x, y, HEX_SIZE - 2.5)}" fill="#eaa35c"/>
+            <polygon points="${getHexPoints(x, y + 1.2, HEX_SIZE - 6.5)}" fill="url(#landGrad)"/>
+            <polygon points="${getHexPoints(x, y + 1.2, HEX_SIZE - 11)}" fill="none" stroke="rgba(214,140,70,0.35)" stroke-width="1.4"/>
           `;
-        }
-      }
-
-      // 將相鄰水格連成一座完整池塘視覺效果
-      for (const h of BOARD_HEXES) {
-        if (!FIXED_WATER_SET.has(h.key)) continue;
-        const p1 = axialToPixel(h.q, h.r);
-        for (let dIdx = 0; dIdx < 3; dIdx++) {
-          const nq = h.q + DIRS[dIdx].q;
-          const nr = h.r + DIRS[dIdx].r;
-          if (FIXED_WATER_SET.has(hexKey(nq, nr))) {
-            const p2 = axialToPixel(nq, nr);
-            terrainHtml += `
-              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
-                    stroke="#0284c7" stroke-width="34" stroke-linecap="round" opacity="0.85"/>
-              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
-                    stroke="#7dd3fc" stroke-width="4" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.75"/>
-            `;
-          }
         }
       }
       terrainLayer.innerHTML = terrainHtml;
@@ -1335,28 +1358,7 @@
         const cells = getTransformedCells(pDef, placement.q, placement.r, placement.rot);
 
         placedHtml += `<g filter="url(#pieceShadow)" class="cursor-pointer">`;
-        for (const c of cells) {
-          const { x, y } = axialToPixel(c.q, c.r);
-          const pts = getHexPoints(x, y, HEX_SIZE - 3);
-          placedHtml += `
-            <polygon points="${pts}" fill="${pDef.tint}" stroke="${pDef.stroke}" stroke-width="3" stroke-linejoin="round"/>
-          `;
-        }
-        for (let i = 0; i < cells.length; i++) {
-          for (let j = i + 1; j < cells.length; j++) {
-            const dq = cells[j].q - cells[i].q;
-            const dr = cells[j].r - cells[i].r;
-            const isAdj = DIRS.some(d => d.q === dq && d.r === dr);
-            if (isAdj) {
-              const p1 = axialToPixel(cells[i].q, cells[i].r);
-              const p2 = axialToPixel(cells[j].q, cells[j].r);
-              placedHtml += `
-                <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
-                      stroke="${pDef.stroke}" stroke-width="26" stroke-linecap="round" opacity="0.22"/>
-              `;
-            }
-          }
-        }
+        placedHtml += pieceShapeSVG(cells, HEX_SIZE, GLASS_STYLE);
         for (const c of cells) {
           const { x, y } = axialToPixel(c.q, c.r);
           placedHtml += `<g transform="translate(${x}, ${y})">${renderFeatureSVG(c.feature, c.dir)}</g>`;
@@ -1430,17 +1432,16 @@
         }
       }
 
-      let html = '';
+      let html = pieceShapeSVG(cells, HEX_SIZE, {
+        fill: isValidPos ? '#fde047' : '#ef4444',
+        fillOpacity: 0.35,
+        stroke: isValidPos ? '#ca8a04' : '#dc2626',
+        strokeWidth: 3.5,
+        dash: '7 4'
+      });
       for (const c of cells) {
         const { x, y } = axialToPixel(c.q, c.r);
-        const pts = getHexPoints(x, y, HEX_SIZE - 2.5);
-        const fill = isValidPos ? 'rgba(250, 204, 21, 0.38)' : 'rgba(239, 68, 68, 0.38)';
-        const stroke = isValidPos ? '#eab308' : '#ef4444';
-
-        html += `
-          <polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="3.5" stroke-dasharray="6 3"/>
-          <g transform="translate(${x}, ${y})">${renderFeatureSVG(c.feature, c.dir, true)}</g>
-        `;
+        html += `<g transform="translate(${x}, ${y})">${renderFeatureSVG(c.feature, c.dir, true)}</g>`;
       }
       previewLayer.innerHTML = html;
     }
@@ -1463,11 +1464,7 @@
         const vbX = (minX + maxX) / 2 - vbW / 2;
         const vbY = (minY + maxY) / 2 - vbH / 2;
 
-        let miniSvg = '';
-        for (const pc of pixels) {
-          const pts = getHexPoints(pc.x, pc.y, 22.5);
-          miniSvg += `<polygon points="${pts}" fill="${pDef.tint}" stroke="${pDef.stroke}" stroke-width="2"/>`;
-        }
+        let miniSvg = pieceShapeSVG(previewCells, 24, { fill: '#ffffff', fillOpacity: 0.7, outerStroke: 'rgba(180, 120, 60, 0.45)', outerWidth: 4, stroke: '#ffffff', strokeWidth: 1.6 });
         for (const pc of pixels) {
           miniSvg += `<g transform="translate(${pc.x}, ${pc.y}) scale(0.52)">${renderFeatureSVG(pc.feature, pc.dir)}</g>`;
         }
