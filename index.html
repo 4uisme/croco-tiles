@@ -2,352 +2,602 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>鱷口脫險 Croco Tiles｜六邊形空間邏輯推理</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>鱷口脫險 | 草原空間邏輯推理遊戲</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #f4ead5;
-      --panel: #fffaf0;
-      --ink: #2b2118;
-      --muted: #6f5d4b;
-      --accent: #d97706;
-      --accent-dark: #b45309;
-      --water: #38bdf8;
-      --water-danger: #ef4444;
-      --savanna: #d9c39e;
-      --savanna-border: #b89f78;
-      --ok: #15803d;
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Noto Sans TC', sans-serif;
     }
-    * { box-sizing: border-box; user-select: none; }
-    body {
-      margin: 0;
-      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-      background: radial-gradient(circle at top, #fbf3e4, var(--bg));
-      color: var(--ink);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background: #2f2419;
-      color: #fef3c7;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.2);
-    }
-    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: .5px; }
-    .user-bar { display: flex; align-items: center; gap: 10px; font-size: .9rem; flex-wrap: wrap; }
-    .badge {
-      background: rgba(255,255,255,.12);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      transition: transform .08s, background .15s;
-    }
-    button:active { transform: scale(.97); }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-dark); }
-    .btn-secondary { background: #e7dac3; color: var(--ink); }
-    .btn-secondary:hover { background: #dac8aa; }
-    .btn-ghost { background: rgba(255,255,255,.15); color: #fff; }
-    .btn-ghost:hover { background: rgba(255,255,255,.25); }
 
-    main {
-      flex: 1;
-      max-width: 1180px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 18px;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 18px;
-    }
-    @media (max-width: 900px) {
-      main { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid #e6d5b8;
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 6px 20px rgba(60, 40, 20, .06);
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .stats {
-      display: flex;
-      gap: 14px;
-      font-size: .92rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .board-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #efe2c6;
-      border-radius: 14px;
-      padding: 12px;
-      border: 2px dashed #cbb58e;
-      position: relative;
-    }
-    svg#board {
-      width: 100%;
-      max-width: 520px;
-      height: auto;
+    html, body {
       touch-action: manipulation;
     }
-    .hex-cell { transition: fill .2s, stroke .2s; cursor: pointer; }
-    .hex-cell:hover { filter: brightness(1.04); }
-    .danger-pulse {
-      animation: pulseRed 1s infinite alternate;
+
+    body {
+      background: radial-gradient(circle at 50% 20%, #f6e7c1 0%, #dfc28d 55%, #b89158 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      color: #3d2814;
     }
-    @keyframes pulseRed {
-      from { fill: #fca5a5; }
-      to { fill: #ef4444; }
+
+    /* 手機版底部預留固定控制列空間，避開 Safari 底部工具列遮擋 */
+    @media (max-width: 1023px) {
+      body {
+        padding-bottom: calc(176px + env(safe-area-inset-bottom, 16px));
+      }
     }
-    .tray {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
+
+    /* 桌面木紋質感邊框 */
+    .board-frame {
+      background: linear-gradient(145deg, #8c5828, #5e3816);
+      box-shadow:
+        0 14px 28px rgba(45, 25, 8, 0.42),
+        inset 0 2px 4px rgba(255, 224, 178, 0.35),
+        inset 0 -4px 8px rgba(30, 15, 4, 0.6);
+      border: 3px solid #4a2a0e;
     }
+
+    .board-inner {
+      background: radial-gradient(circle at center, #e6d19c 0%, #cbb074 100%);
+      box-shadow: inset 0 6px 16px rgba(45, 26, 8, 0.5);
+    }
+
+    /* 水波紋動畫 */
+    @keyframes waterPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.98); }
+      50% { opacity: 0.85; transform: scale(1.02); }
+    }
+    .water-shimmer {
+      animation: waterPulse 3.6s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* 危險池塘警示閃爍 */
+    @keyframes dangerPulse {
+      0%, 100% { stroke-opacity: 0.55; fill-opacity: 0.25; }
+      50% { stroke-opacity: 1; fill-opacity: 0.55; }
+    }
+    .danger-pond {
+      animation: dangerPulse 1.2s ease-in-out infinite;
+    }
+
+    /* 拼圖塊壓克力光澤 */
     .piece-card {
-      border: 2px solid #e2d1b3;
-      border-radius: 12px;
-      padding: 8px;
-      background: #fff;
-      text-align: center;
-      cursor: pointer;
-      transition: all .15s;
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(245,235,215,0.65));
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 3px 8px rgba(61, 40, 20, 0.16);
+      touch-action: pan-x manipulation;
+    }
+    .piece-card:hover:not(.placed) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(61, 40, 20, 0.24);
+      border-color: #f59e0b;
     }
     .piece-card.selected {
-      border-color: var(--accent);
-      background: #fffbeb;
-      box-shadow: 0 0 0 3px rgba(217,119,6,.2);
+      background: linear-gradient(145deg, #fef3c7, #fde68a);
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55), 0 6px 14px rgba(180, 83, 9, 0.32);
+      transform: translateY(-3px) scale(1.03);
     }
     .piece-card.placed {
-      opacity: .55;
-      background: #f5efe4;
+      opacity: 0.45;
+      background: rgba(214, 198, 168, 0.55);
+      border-style: dashed;
+      border-color: #8c6d46;
     }
-    .piece-title { font-size: .85rem; font-weight: 700; margin-top: 4px; }
-    .piece-sub { font-size: .74rem; color: var(--muted); }
 
-    .rules-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; font-size: .9rem; }
-    .rules-list li {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #f8f1e3;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    /* 手機版底部固定拼圖停駐列 (Sticky Bottom Piece Dock) */
+    @media (max-width: 1023px) {
+      .mobile-bottom-dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        background: linear-gradient(180deg, rgba(254, 243, 199, 0.96) 0%, rgba(253, 230, 138, 0.98) 100%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 2px solid #b45309;
+        border-radius: 1.25rem 1.25rem 0 0;
+        box-shadow: 0 -8px 24px rgba(45, 25, 8, 0.28);
+        padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 12px)) 10px;
+      }
+      .mobile-tray-scroll {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 8px;
+        padding: 4px 2px 2px 2px;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+      }
+      .mobile-tray-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .mobile-tray-scroll .piece-card {
+        flex: 0 0 88px;
+        min-height: 76px;
+        scroll-snap-align: start;
+        padding: 6px;
+      }
     }
-    .rules-list li.pass { background: #dcfce7; color: #14532d; }
-    .rules-list li.fail { background: #fee2e2; color: #7f1d1d; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(25, 18, 12, .68);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
+    /* 3D 擬真遊戲按鈕 */
+    .btn-wood {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border: 2px solid #92400e;
+      box-shadow: 0 3px 0 #78350f, 0 5px 10px rgba(0,0,0,0.18);
+      color: #fffbeb;
+      text-shadow: 0 1px 2px rgba(69, 26, 3, 0.6);
+      transition: transform 0.1s, box-shadow 0.1s;
     }
-    .modal-backdrop.hidden { display: none; }
-    .modal {
-      background: #fffdf8;
-      border-radius: 18px;
-      max-width: 460px;
-      width: 100%;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    .btn-wood:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #78350f, 0 2px 4px rgba(0,0,0,0.2);
     }
-    .modal h2 { margin-top: 0; }
-    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
-    .field label { font-size: .85rem; font-weight: 600; color: var(--muted); }
-    .field input {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #d6c3a5;
-      font-size: .95rem;
+
+    .btn-leaf {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border: 2px solid #14532d;
+      box-shadow: 0 3px 0 #14532d, 0 5px 10px rgba(0,0,0,0.18);
+      color: #f0fdf4;
+      text-shadow: 0 1px 2px rgba(5, 46, 22, 0.6);
+      transition: transform 0.1s, box-shadow 0.1s;
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { flex: 1; background: #efe4d0; }
-    .tab-btn.active { background: var(--accent); color: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid #eadbc2; text-align: left; }
-    th { color: var(--muted); }
-    .error-msg { color: #b91c1c; font-size: .85rem; min-height: 1.2em; margin-bottom: 8px; }
+    .btn-leaf:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #14532d, 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .btn-stone {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 2px solid #94a3b8;
+      box-shadow: 0 3px 0 #64748b, 0 5px 8px rgba(0,0,0,0.12);
+      color: #334155;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-stone:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #64748b;
+    }
+
+    /* 勝利彈窗動畫 */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.82) translateY(15px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
   </style>
 </head>
-<body>
-  <header>
-    <h1>🐊 鱷口脫險 Croco Tiles</h1>
-    <div class="user-bar">
-      <span class="badge" id="playerBadge">未登入</span>
-      <span class="badge" id="clearedBadge">已通關：0 / 10</span>
-      <button class="btn-ghost" id="openLeaderboardBtn">🏆 全球排行榜</button>
-      <button class="btn-ghost" id="switchAuthBtn">切換帳號</button>
+<body class="flex flex-col items-center justify-start lg:justify-between p-2 sm:p-4">
+
+  <!-- 頂部標題與關卡控制列 (手機版緊湊雙列配置，騰出最大中央棋盤視野) -->
+  <header class="w-full max-w-6xl bg-amber-50/90 backdrop-blur-md px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl border-2 border-amber-800/30 shadow-md mb-2 sm:mb-3">
+    <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+      <!-- 品牌與玩家摘要 -->
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 flex items-center justify-center shadow-sm border-2 border-amber-300 shrink-0">
+          <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-8 sm:h-8">
+            <path d="M8,24 Q14,12 28,15 L35,18 L32,22 L25,22 Q18,28 8,24 Z" fill="#4ade80" stroke="#064e3b" stroke-width="2"/>
+            <circle cx="22" cy="15" r="2.5" fill="#fef08a" stroke="#064e3b" stroke-width="1.2"/>
+            <circle cx="22.5" cy="15" r="1" fill="#064e3b"/>
+            <path d="M27,19 L29,21 M30,19 L32,21" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-2xl font-black tracking-wide text-amber-950">鱷口脫險</h1>
+            <span id="difficultyBadge" class="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full shadow-sm bg-emerald-600 text-white">
+              入門 STARTER
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] text-amber-900 font-bold">
+            <span>👤 <span id="headerNickname">未登入</span> (<span id="headerClearedCount">0</span>/10)</span>
+            <button id="logoutBtn" class="underline text-amber-700 hover:text-rose-700 cursor-pointer">切換</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右上快捷功能鈕 -->
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 bg-white/85 px-2.5 py-1 rounded-xl border border-amber-800/20 text-xs font-black text-amber-950">
+          <span title="本關耗時">⏱️<span id="timerDisplay">00:00</span></span>
+          <span class="text-amber-300">|</span>
+          <span title="放置步數">👣<span id="movesDisplay">0</span></span>
+        </div>
+
+        <button id="leaderboardBtn" class="btn-wood px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer" title="全球排行榜">
+          <span>🏆</span> <span class="hidden sm:inline">排行榜</span>
+        </button>
+
+        <button id="rulesBtn" class="btn-stone px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer" title="遊戲規則">
+          <span>📖</span> <span class="hidden sm:inline">規則</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 第二列：關卡選擇與提示/重置快捷鍵 -->
+    <div class="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-amber-800/15">
+      <div class="flex items-center bg-amber-100/90 rounded-xl px-1 py-0.5 border border-amber-700/30 shadow-inner flex-1 max-w-xs">
+        <button id="prevLevelBtn" class="px-2 py-1 rounded-lg hover:bg-amber-200 text-amber-900 font-bold disabled:opacity-30" title="上一關">◀</button>
+        <select id="levelSelect" class="bg-transparent font-bold text-xs sm:text-sm text-amber-950 px-1 py-0.5 focus:outline-none cursor-pointer flex-1 text-center">
+        </select>
+        <button id="nextLevelBtn" class="px-2 py-1 rounded-lg hover:bg-amber-200 text-amber-900 font-bold disabled:opacity-30" title="下一關">▶</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="hintBtnTop" class="btn-leaf py-1 px-2.5 rounded-xl font-bold text-xs flex items-center gap-1 cursor-pointer">
+          <span>💡</span> <span>提示</span>
+        </button>
+        <button id="resetBtnTop" class="btn-stone py-1 px-2.5 rounded-xl font-bold text-xs flex items-center gap-1 cursor-pointer">
+          <span>↺</span> <span>重置</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="card">
-      <div class="toolbar">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <label for="levelSelect" style="font-weight:700;">關卡：</label>
-          <select id="levelSelect" style="padding:7px 10px;border-radius:8px;border:1px solid #cbb58e;font-weight:600;"></select>
-          <button class="btn-secondary" id="rotateBtn">↻ 旋轉 (R / 右鍵)</button>
-          <button class="btn-secondary" id="removeSelectedBtn">收回選取拼圖</button>
-          <button class="btn-secondary" id="resetBtn">重置本關</button>
+  <!-- 主遊戲區 -->
+  <main class="w-full max-w-6xl flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-start lg:items-center">
+
+    <!-- 左側：即時規則檢核與操作指南 (桌面版 3 欄；手機版置於棋盤下方供檢視) -->
+    <section class="lg:col-span-3 order-3 lg:order-1 flex flex-col gap-2.5">
+      <div class="bg-amber-50/90 backdrop-blur-md rounded-2xl p-3 border-2 border-amber-800/25 shadow-md">
+        <div class="flex items-center justify-between mb-2 pb-1 border-b border-amber-800/15">
+          <h2 class="font-black text-xs sm:text-sm text-amber-950 flex items-center gap-1.5">
+            <span>🔍</span> 草原生存法則檢核
+          </h2>
+          <span id="placedCounter" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 / 7 片</span>
         </div>
-        <div class="stats">
-          <span>⏱ <strong id="timerText">00:00</strong></span>
-          <span>👣 步數：<strong id="movesText">0</strong></span>
-        </div>
+
+        <ul id="ruleChecklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 text-xs">
+          <li id="rule-croc" class="flex items-start gap-2 p-2 rounded-xl bg-white/75 border border-amber-200 transition-colors">
+            <span class="status-icon text-sm leading-none mt-0.5">⏳</span>
+            <div>
+              <p class="font-bold text-amber-950">鱷魚潛伏水中</p>
+              <p class="text-[11px] text-amber-800/80">鱷魚必須位於藍色池塘格內</p>
+            </div>
+          </li>
+          <li id="rule-drink" class="flex items-start gap-2 p-2 rounded-xl bg-white/75 border border-amber-200 transition-colors">
+            <span class="status-icon text-sm leading-none mt-0.5">⏳</span>
+            <div>
+              <p class="font-bold text-amber-950">草食動物岸邊飲水</p>
+              <p class="text-[11px] text-amber-800/80">大象與長頸鹿站陸地，鼻/頸朝向相鄰水格</p>
+            </div>
+          </li>
+          <li id="rule-safe" class="flex items-start gap-2 p-2 rounded-xl bg-white/75 border border-amber-200 transition-colors">
+            <span class="status-icon text-sm leading-none mt-0.5">⏳</span>
+            <div>
+              <p class="font-bold text-amber-950">遠離鱷魚的池塘</p>
+              <p class="text-[11px] text-amber-800/80">飲水池塘不可與鱷魚所在水域相連</p>
+            </div>
+          </li>
+          <li id="rule-fit" class="flex items-start gap-2 p-2 rounded-xl bg-white/75 border border-amber-200 transition-colors">
+            <span class="status-icon text-sm leading-none mt-0.5">⏳</span>
+            <div>
+              <p class="font-bold text-amber-950">完整覆蓋草原</p>
+              <p class="text-[11px] text-amber-800/80">7片透明拼圖不重疊填滿全部19格</p>
+            </div>
+          </li>
+        </ul>
       </div>
 
-      <div class="board-wrap">
-        <svg id="board" viewBox="-230 -210 460 420" aria-label="六邊形草原棋盤"></svg>
-        <p style="margin:8px 0 0;font-size:.83rem;color:var(--muted);">
-          操作提示：點選下方拼圖後，點擊棋盤六邊形放置；按 <strong>R</strong>、滑鼠右鍵或「旋轉」按鈕可調整 60° 方向。
-        </p>
+      <!-- 桌面版操作提示卡 -->
+      <div class="bg-amber-900/10 rounded-xl p-3 text-xs text-amber-950/85 space-y-1 border border-amber-900/15 hidden lg:block">
+        <p class="font-bold text-amber-950">🎮 操作小技巧：</p>
+        <p>• 點選右側拼圖，移動至棋盤預覽位置並點擊放置。</p>
+        <p>• 按 <kbd class="px-1.5 py-0.5 bg-white rounded border border-amber-400 font-mono font-bold">R</kbd> 鍵、滑鼠右鍵、滾輪或旋轉鈕可旋轉 60°。</p>
+        <p>• 點擊棋盤上已放置（未鎖定）的拼圖可拿起重新調整。</p>
       </div>
-
-      <div class="tray" id="pieceTray"></div>
     </section>
 
-    <aside class="card">
-      <h3 style="margin-top:0;">📋 過關條件即時檢核</h3>
-      <p style="font-size:.86rem;color:var(--muted);margin-top:-4px;">
-        將所有動物與障礙拼圖放入草原，確保飲水安全且不與鱷魚共用同一座連通池塘。
-      </p>
-      <ul class="rules-list" id="rulesList">
-        <li id="ruleAllPlaced">⬜ 7 片拼圖皆已正確放入棋盤</li>
-        <li id="ruleFixedMatch">⬜ 符合本關初始鎖定地形與動物位置</li>
-        <li id="ruleWaterSafe">⬜ 大象與長頸鹿未飲用與鱷魚相連的池塘水</li>
-        <li id="ruleNoOverlap">⬜ 拼圖之間無重疊且未超出 19 格草原邊界</li>
-      </ul>
+    <!-- 中央：六邊形非洲草原遊戲盤 (手機版置中且限制最大高度，確保與底部拼圖列同屏顯示) -->
+    <section class="lg:col-span-5 order-1 lg:order-2 flex flex-col items-center justify-center">
+      <div class="board-frame p-2.5 sm:p-4 rounded-[1.8rem] sm:rounded-[2.2rem] w-full max-w-[350px] sm:max-w-[440px] lg:max-w-[470px] aspect-square flex items-center justify-center relative">
+        <div class="w-2.5 h-2.5 rounded-full bg-amber-300/60 border border-amber-950 absolute top-3 left-3 shadow-inner"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-amber-300/60 border border-amber-950 absolute top-3 right-3 shadow-inner"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-amber-300/60 border border-amber-950 absolute bottom-3 left-3 shadow-inner"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-amber-300/60 border border-amber-950 absolute bottom-3 right-3 shadow-inner"></div>
 
-      <div id="winBanner" style="display:none;margin-top:16px;padding:14px;border-radius:12px;background:#dcfce7;border:1px solid #86efac;">
-        <div style="font-weight:800;color:#14532d;font-size:1.05rem;">🎉 恭喜成功脫險！</div>
-        <div id="winSummary" style="font-size:.88rem;color:#166534;margin:6px 0 10px;"></div>
-        <button class="btn-primary" id="nextLevelBtn" style="width:100%;">挑戰下一關 ➔</button>
+        <div class="board-inner w-full h-full rounded-[1.35rem] sm:rounded-[1.6rem] p-1 sm:p-2 flex items-center justify-center relative overflow-hidden">
+          <svg id="boardSvg" viewBox="-235 -235 470 470" class="w-full h-full touch-none cursor-pointer">
+            <defs>
+              <radialGradient id="landGrad" cx="40%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#d9e69c" />
+                <stop offset="65%" stop-color="#b5cc6b" />
+                <stop offset="100%" stop-color="#96b04d" />
+              </radialGradient>
+              <radialGradient id="waterGrad" cx="45%" cy="40%" r="65%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="60%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#0369a1" />
+              </radialGradient>
+              <filter id="pieceShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#291705" flood-opacity="0.35"/>
+              </filter>
+            </defs>
+
+            <g id="terrainLayer"></g>
+            <g id="pondHighlightLayer"></g>
+            <g id="placedPiecesLayer"></g>
+            <g id="previewLayer" pointer-events="none"></g>
+            <g id="hitLayer"></g>
+          </svg>
+
+          <!-- 浮動訊息提示條 -->
+          <div id="toastBanner" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-2 left-1/2 -translate-x-1/2 bg-amber-950/90 text-amber-50 text-xs font-bold px-3 py-1 rounded-full shadow-lg whitespace-nowrap border border-amber-400/50">
+            提示訊息
+          </div>
+        </div>
       </div>
-    </aside>
+    </section>
+
+    <!-- 右側（桌面版）/ 底部固定停駐列（手機版）：旋轉控制 + 7 片拼圖托盤 -->
+    <section class="lg:col-span-4 order-2 lg:order-3 mobile-bottom-dock lg:bg-amber-50/85 lg:backdrop-blur-md lg:rounded-2xl lg:p-3.5 lg:border-2 lg:border-amber-800/25 lg:shadow-md">
+      <!-- 控制列：旋轉與狀態 -->
+      <div class="flex items-center justify-between gap-2 mb-1.5 lg:mb-2.5">
+        <div class="flex items-center gap-1.5 flex-1">
+          <button id="rotateCCWBtn" class="btn-wood flex-1 py-1.5 lg:py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer">
+            <span class="text-base leading-none">↺</span> <span>逆時針 60°</span>
+          </button>
+          <button id="rotateCWBtn" class="btn-wood flex-1 py-1.5 lg:py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer">
+            <span class="text-base leading-none">↻</span> <span>順時針 60°</span>
+          </button>
+          <button id="clearSelectBtn" class="btn-stone py-1.5 lg:py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm cursor-pointer" title="取消選取">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 標題列（僅桌面顯示，手機版節省高度） -->
+      <div class="hidden lg:flex items-center justify-between mb-2">
+        <h2 class="font-black text-sm text-amber-950 flex items-center gap-1.5">
+          <span>🧩</span> 透明拼圖配件組 (共 7 片)
+        </h2>
+        <span class="text-[11px] font-bold text-amber-800 bg-amber-200/70 px-2 py-0.5 rounded-lg">點擊選取・再點旋轉</span>
+      </div>
+
+      <!-- 7 片拼圖卡片（手機版橫向滑動，桌面版 2 欄網格） -->
+      <div id="pieceTray" class="mobile-tray-scroll lg:grid lg:grid-cols-2 lg:gap-2.5">
+        <!-- 由 JS 動態生成 7 個拼圖卡片 -->
+      </div>
+    </section>
+
   </main>
 
-  <!-- 帳號登入 / 註冊閘門 -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal">
-      <h2>🐊 登入《鱷口脫險》</h2>
-      <p style="font-size:.88rem;color:var(--muted);margin-top:-6px;">
-        建立帳號以保存關卡進度並登錄全球排行榜。
+  <!-- 過關慶祝彈窗 -->
+  <div id="victoryModal" class="fixed inset-0 bg-amber-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="animate-pop bg-gradient-to-b from-amber-50 to-amber-100 border-4 border-amber-500 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl relative overflow-hidden">
+      <div class="text-5xl mb-2">🎉🐘🦒🐊🎉</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mb-1">關卡挑戰成功！</h2>
+      <p id="victoryDesc" class="text-sm text-amber-800 font-medium mb-5">
+        所有大象與長頸鹿都安全喝到水，成功避開了飢餓的鱷魚！
       </p>
-      <div class="tabs">
-        <button class="tab-btn active" id="tabLogin">登入帳號</button>
-        <button class="tab-btn" id="tabRegister">註冊新帳號</button>
+
+      <div class="bg-white/80 rounded-2xl p-3 mb-5 border border-amber-300 flex justify-around text-center">
+        <div>
+          <span class="block text-xs text-amber-700 font-bold">目前關卡</span>
+          <span id="victoryLevelName" class="text-base font-black text-amber-950">第 1 關</span>
+        </div>
+        <div class="w-px bg-amber-200"></div>
+        <div>
+          <span class="block text-xs text-amber-700 font-bold">本關成績</span>
+          <span id="victoryStats" class="text-base font-black text-amber-900">00:00 / 0步</span>
+        </div>
+        <div class="w-px bg-amber-200"></div>
+        <div>
+          <span class="block text-xs text-amber-700 font-bold">總通關數</span>
+          <span id="victoryProgress" class="text-base font-black text-emerald-700">1 / 10 關</span>
+        </div>
       </div>
-      <div class="field" id="nicknameField" style="display:none;">
-        <label>排行榜顯示暱稱</label>
-        <input type="text" id="nicknameInput" placeholder="例如：草原探險家" maxlength="16" />
-      </div>
-      <div class="field">
-        <label>電子郵件 Email</label>
-        <input type="email" id="emailInput" placeholder="you@example.com" />
-      </div>
-      <div class="field">
-        <label>密碼（至少 6 碼）</label>
-        <input type="password" id="passwordInput" placeholder="••••••" />
-      </div>
-      <div class="error-msg" id="authError"></div>
-      <div style="display:grid;gap:8px;">
-        <button class="btn-primary" id="emailSubmitBtn">登入並開始遊戲</button>
-        <button class="btn-secondary" id="googleLoginBtn">使用 Google 帳號一鍵登入</button>
-        <button class="btn-secondary" id="guestLoginBtn">快速訪客體驗（匿名登入）</button>
+
+      <div class="flex gap-2.5">
+        <button id="victoryLeaderboardBtn" class="btn-wood flex-1 py-3 rounded-xl font-bold text-sm cursor-pointer">
+          🏆 看排行榜
+        </button>
+        <button id="closeVictoryBtn" class="btn-stone flex-1 py-3 rounded-xl font-bold text-sm cursor-pointer">
+          欣賞盤面
+        </button>
+        <button id="victoryNextBtn" class="btn-leaf flex-1 py-3 rounded-xl font-black text-sm sm:text-base cursor-pointer shadow-lg">
+          下一關 ➔
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- 全球排行榜視窗 -->
-  <div class="modal-backdrop hidden" id="leaderboardModal">
-    <div class="modal" style="max-width:540px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 style="margin:0;">🏆 全球排行榜（前 20 名）</h2>
-        <div style="display:flex;gap:6px;">
-          <button class="btn-secondary" id="refreshLeaderboardBtn">↻ 重新整理</button>
-          <button class="btn-secondary" id="closeLeaderboardBtn">關閉</button>
+  <!-- 遊玩前帳號建立與登入閘門彈窗 -->
+  <div id="authModal" class="fixed inset-0 bg-amber-950/75 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="animate-pop bg-gradient-to-b from-amber-50 to-amber-100 border-4 border-amber-700 rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative">
+      <div class="text-center mb-4">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 border-2 border-amber-300 shadow-md mb-2">
+          <span class="text-3xl">🐊</span>
+        </div>
+        <h2 class="text-2xl font-black text-amber-950">歡迎來到《鱷口脫險》</h2>
+        <p class="text-xs sm:text-sm text-amber-800 font-medium mt-1">建立探險家帳號以開始挑戰，並將戰績登錄全球排行榜！</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 bg-amber-900/10 p-1 rounded-xl mb-4 border border-amber-800/15">
+        <button id="tabRegisterBtn" class="py-2 rounded-lg font-black text-sm bg-white text-amber-950 shadow-sm transition-all cursor-pointer">
+          ✨ 建立新帳號
+        </button>
+        <button id="tabLoginBtn" class="py-2 rounded-lg font-bold text-sm text-amber-800 hover:text-amber-950 transition-all cursor-pointer">
+          🔑 帳號登入
+        </button>
+      </div>
+
+      <div id="authErrorBox" class="hidden mb-3 p-2.5 rounded-xl bg-rose-100 border border-rose-400 text-rose-900 text-xs font-bold"></div>
+
+      <form id="authForm" class="space-y-3">
+        <div id="nicknameFieldWrap">
+          <label class="block text-xs font-black text-amber-950 mb-1">探險家暱稱（顯示於排行榜）</label>
+          <input id="authNicknameInput" type="text" maxlength="16" placeholder="例如：草原小獵手"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-amber-300 focus:border-amber-600 focus:outline-none text-sm font-bold text-amber-950" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-amber-950 mb-1">電子信箱 (Email)</label>
+          <input id="authEmailInput" type="email" required placeholder="player@example.com"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-amber-300 focus:border-amber-600 focus:outline-none text-sm font-bold text-amber-950" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-amber-950 mb-1">密碼（至少 6 個字元）</label>
+          <input id="authPasswordInput" type="password" required minlength="6" placeholder="••••••••"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-amber-300 focus:border-amber-600 focus:outline-none text-sm font-bold text-amber-950" />
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="btn-leaf w-full py-3 rounded-xl font-black text-base cursor-pointer mt-1">
+          建立帳號並開始遊戲
+        </button>
+      </form>
+
+      <div class="relative my-4 flex items-center justify-center">
+        <div class="border-t border-amber-800/20 w-full"></div>
+        <span class="bg-amber-100 px-2.5 text-[11px] font-bold text-amber-800 whitespace-nowrap">或使用快速方式</span>
+        <div class="border-t border-amber-800/20 w-full"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button id="googleSignInBtn" type="button" class="btn-stone py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 12.3s.6 3.3 1.6 5.3l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21 7.4 24 12 24z"/>
+          </svg>
+          <span>Google 帳號登入</span>
+        </button>
+
+        <button id="guestSignInBtn" type="button" class="btn-wood py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>⚡</span>
+          <span>快速訪客體驗</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全球排行榜彈窗 -->
+  <div id="leaderboardModal" class="fixed inset-0 bg-amber-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="animate-pop bg-gradient-to-b from-amber-50 to-amber-100 border-4 border-amber-600 rounded-3xl max-w-2xl w-full max-h-[88dvh] flex flex-col p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b-2 border-amber-300 pb-3 mb-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-amber-950 flex items-center gap-2">
+            <span>🏆</span> <span>草原推理全球排行榜</span>
+          </h2>
+          <p class="text-xs text-amber-800 font-medium">依「通關數」與「總積分（速度＋精準步數加成）」即時排名</p>
+        </div>
+        <button id="closeLeaderboardBtn" class="w-9 h-9 rounded-full bg-amber-200 hover:bg-amber-300 text-amber-950 font-black flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="bg-white/90 rounded-2xl p-3 mb-3 border-2 border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎖️</span>
+          <div>
+            <span class="text-amber-700 font-bold">我的戰績：</span>
+            <span id="myRankNickname" class="font-black text-amber-950">探險家</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 font-black">
+          <span class="text-emerald-700">通關：<span id="myRankCleared">0</span>/10</span>
+          <span class="text-amber-700">總積分：<span id="myRankScore">0</span></span>
+          <span class="text-sky-700">總耗時：<span id="myRankTime">00:00</span></span>
         </div>
       </div>
-      <p id="cacheHint" style="font-size:.8rem;color:var(--muted);margin:6px 0 10px;">
-        已啟用 15 秒讀取快取以節省雲端配額。
-      </p>
-      <div style="max-height:360px;overflow:auto;">
-        <table>
-          <thead>
+
+      <div class="flex-1 overflow-y-auto rounded-2xl border border-amber-300 bg-white/80">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-amber-200/90 text-amber-950 font-black sticky top-0">
             <tr>
-              <th>名次</th>
-              <th>玩家暱稱</th>
-              <th>通關數</th>
-              <th>總積分</th>
-              <th>總耗時</th>
+              <th class="py-2.5 px-3 text-center w-14">名次</th>
+              <th class="py-2.5 px-3">探險家暱稱</th>
+              <th class="py-2.5 px-3 text-center">通關數</th>
+              <th class="py-2.5 px-3 text-right">總耗時</th>
+              <th class="py-2.5 px-3 text-right">總積分</th>
             </tr>
           </thead>
-          <tbody id="leaderboardBody">
-            <tr><td colspan="5" style="text-align:center;">載入中...</td></tr>
+          <tbody id="leaderboardTableBody" class="divide-y divide-amber-200/70">
+            <tr>
+              <td colspan="5" class="py-8 text-center text-amber-800 font-bold">載入全球排行榜資料中...</td>
+            </tr>
           </tbody>
         </table>
       </div>
+
+      <div class="mt-4 flex justify-end">
+        <button id="refreshLeaderboardBtn" class="btn-stone px-4 py-2 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
+          🔄 重新整理排名
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 規則說明彈窗 -->
+  <div id="rulesModal" class="fixed inset-0 bg-amber-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="animate-pop bg-amber-50 border-4 border-amber-700 rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b-2 border-amber-200 pb-3 mb-4">
+        <h2 class="text-xl font-black text-amber-950 flex items-center gap-2">
+          <span>📖</span> 《鱷口脫險》遊戲規則
+        </h2>
+        <button id="closeRulesBtn" class="w-8 h-8 rounded-full bg-amber-200 hover:bg-amber-300 text-amber-950 font-black flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-sm text-amber-950 leading-relaxed">
+        <div class="bg-white/80 p-3 rounded-2xl border border-amber-200">
+          <h3 class="font-black text-amber-900 mb-1">🎯 遊戲目標</h3>
+          <p>將全部 <strong>7 片透明拼圖</strong> 放入 19 格六邊形草原棋盤中（不可重疊），並讓每隻動物都符合生存條件！</p>
+        </div>
+
+        <div class="bg-emerald-50/90 p-3 rounded-2xl border border-emerald-300 space-y-2">
+          <h3 class="font-black text-emerald-950">🐾 動物與地形放置規則</h3>
+          <p>🐊 <strong>1 隻鱷魚：</strong>必須放在 <span class="text-sky-700 font-bold">藍色水域格</span> 上。</p>
+          <p>🐘 <strong>3 隻大象 & 🦒 2 隻長頸鹿：</strong>必須站在 <span class="text-lime-700 font-bold">綠色陸地格</span> 上，並且牠們伸出的長鼻／長頸方向必須正對著相鄰的 <span class="text-sky-700 font-bold">藍色水域格</span> 喝水。</p>
+          <p>🪨 <strong>岩石與草叢：</strong>沒有動物的純地形拼圖與其餘透明格子，可自由放在陸地或水域上。</p>
+        </div>
+
+        <div class="bg-rose-50/90 p-3 rounded-2xl border border-rose-300">
+          <h3 class="font-black text-rose-900 mb-1">⚠️ 最關鍵的「池塘安全法則」</h3>
+          <p>相鄰的藍色水域格會連成同一個<strong>「池塘」</strong>。大象與長頸鹿喝水的池塘，<strong>絕對不能與鱷魚所在的池塘相連</strong>！</p>
+        </div>
+      </div>
+
+      <button id="startPlayBtn" class="btn-leaf w-full mt-5 py-3 rounded-xl font-black text-base cursor-pointer">
+        我懂了，開始推理！
+      </button>
     </div>
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
-      updateProfile,
-      GoogleAuthProvider,
+      signInWithEmailAndPassword,
       signInWithPopup,
-      signInAnonymously
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      GoogleAuthProvider,
+      signInAnonymously,
+      signInWithCustomToken,
+      updateProfile,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
       getDoc,
       setDoc,
       collection,
-      query,
-      orderBy,
-      limit,
-      getDocs,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // 使用者提供的 croco-tiles Firebase 設定
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBpcmgN7KzaCtaCbzXAIKJH9cHWmG1lsFM",
       authDomain: "croco-tiles.firebaseapp.com",
@@ -357,656 +607,1655 @@
       appId: "1:776654700064:web:9d786e3586919482cec645"
     };
 
-    const app = initializeApp(DEFAULT_FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'croco-tiles-github';
+    let firebaseConfig = DEFAULT_FIREBASE_CONFIG;
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      try {
+        firebaseConfig = JSON.parse(__firebase_config);
+      } catch (e) {
+        console.warn('無法解析環境 Firebase 設定，改用預設設定', e);
+      }
+    }
 
-    // 19 格六邊形軸向座標 (radius = 2)
-    const BOARD_CELLS = [];
+    const isFirebaseConfigured = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY";
+    let app = null;
+    let auth = null;
+    let db = null;
+
+    if (isFirebaseConfigured) {
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      } catch (err) {
+        console.error('Firebase 初始化失敗:', err);
+      }
+    }
+
+    const HEX_SIZE = 44;
+    const DIRS = [
+      { q: 1, r: 0 },
+      { q: 0, r: 1 },
+      { q: -1, r: 1 },
+      { q: -1, r: 0 },
+      { q: 0, r: -1 },
+      { q: 1, r: -1 }
+    ];
+
+    const BOARD_HEXES = [];
+    const BOARD_KEYS = new Set();
     for (let q = -2; q <= 2; q++) {
       const r1 = Math.max(-2, -q - 2);
       const r2 = Math.min(2, -q + 2);
       for (let r = r1; r <= r2; r++) {
-        BOARD_CELLS.push({ q, r, key: `${q},${r}` });
+        BOARD_HEXES.push({ q, r, key: `${q},${r}` });
+        BOARD_KEYS.add(`${q},${r}`);
       }
     }
-    const BOARD_SET = new Set(BOARD_CELLS.map(c => c.key));
 
-    // 7 片壓克力拼圖定義 (錨點為 [0,0]，cells 包含相對座標與地形類型: water | croco | elephant | giraffe | rock)
-    const PIECES = [
-      {
-        id: "croco",
-        name: "鱷魚水域",
-        icon: "🐊",
-        color: "#16a34a",
-        cells: [
-          { dq: 0, dr: 0, type: "croco" },
-          { dq: 1, dr: 0, type: "water" },
-          { dq: 0, dr: 1, type: "water" }
-        ]
-      },
-      {
-        id: "ele1",
-        name: "大象 A（雙水池）",
-        icon: "🐘",
-        color: "#64748b",
-        cells: [
-          { dq: 0, dr: 0, type: "elephant" },
-          { dq: 1, dr: -1, type: "water" },
-          { dq: 1, dr: 0, type: "water" }
-        ]
-      },
-      {
-        id: "ele2",
-        name: "大象 B（長河道）",
-        icon: "🐘",
-        color: "#475569",
-        cells: [
-          { dq: 0, dr: 0, type: "elephant" },
-          { dq: -1, dr: 1, type: "water" },
-          { dq: 0, dr: 1, type: "water" }
-        ]
-      },
-      {
-        id: "ele3",
-        name: "大象 C（單水窪）",
-        icon: "🐘",
-        color: "#334155",
-        cells: [
-          { dq: 0, dr: 0, type: "elephant" },
-          { dq: 1, dr: 0, type: "water" }
-        ]
-      },
-      {
-        id: "gir1",
-        name: "長頸鹿 A（綠洲）",
-        icon: "🦒",
-        color: "#d97706",
-        cells: [
-          { dq: 0, dr: 0, type: "giraffe" },
-          { dq: 0, dr: -1, type: "water" },
-          { dq: 1, dr: -1, type: "water" }
-        ]
-      },
-      {
-        id: "gir2",
-        name: "長頸鹿 B（溪畔）",
-        icon: "🦒",
-        color: "#b45309",
-        cells: [
-          { dq: 0, dr: 0, type: "giraffe" },
-          { dq: -1, dr: 0, type: "water" }
-        ]
-      },
-      {
-        id: "rock",
-        name: "巨石灌木（屏障）",
-        icon: "🪨",
-        color: "#78716c",
-        cells: [
-          { dq: 0, dr: 0, type: "rock" },
-          { dq: 1, dr: 0, type: "rock" },
-          { dq: 0, dr: 1, type: "rock" }
-        ]
-      }
-    ];
-
-    // 旋轉軸向座標 60 度順時針 rot 次
-    function rotateHex(dq, dr, rot) {
-      let x = dq, z = dr, y = -x - z;
-      const steps = ((rot % 6) + 6) % 6;
-      for (let i = 0; i < steps; i++) {
-        const nx = -z;
-        const ny = -x;
-        const nz = -y;
-        x = nx; y = ny; z = nz;
-      }
-      return { dq: x, dr: z };
+    function hexKey(q, r) {
+      return `${q},${r}`;
     }
 
-    function getPlacedCells(piece, placement) {
-      return piece.cells.map(c => {
-        const r = rotateHex(c.dq, c.dr, placement.rot);
-        const q = placement.q + r.dq;
-        const rr = placement.r + r.dr;
-        return { q, r: rr, key: `${q},${rr}`, type: c.type, pieceId: piece.id };
-      });
-    }
-
-    // 10 道由淺入深可解關卡（以完整合法解推導部分鎖定提示）
-    const MASTER_SOLUTION = {
-      croco: { q: -2, r: 0, rot: 0 },
-      rock:  { q: -1, r: -1, rot: 0 },
-      ele1:  { q: 1, r: -2, rot: 1 },
-      gir1:  { q: 0, r: 1, rot: 0 },
-      ele2:  { q: -1, r: 2, rot: 4 },
-      ele3:  { q: 1, r: 1, rot: 3 },
-      gir2:  { q: 2, r: -1, rot: 5 }
-    };
-
-    const LEVELS = [
-      { id: 1, name: "第 1 關｜入門：初探草原", locked: ["croco", "rock", "ele1", "gir1", "ele2"] },
-      { id: 2, name: "第 2 關｜入門：巨石屏障", locked: ["croco", "rock", "ele1", "gir2"] },
-      { id: 3, name: "第 3 關｜入門：雙象飲水", locked: ["croco", "rock", "ele2", "ele3"] },
-      { id: 4, name: "第 4 關｜進階：長頸鹿綠洲", locked: ["croco", "gir1", "gir2", "rock"] },
-      { id: 5, name: "第 5 關｜進階：水域分隔", locked: ["croco", "rock", "ele1"] },
-      { id: 6, name: "第 6 關｜進階：沼澤迷蹤", locked: ["croco", "ele2", "gir1"] },
-      { id: 7, name: "第 7 關｜專家：孤島求生", locked: ["rock", "ele3", "gir2"] },
-      { id: 8, name: "第 8 關｜專家：旱季水源", locked: ["croco", "gir2"] },
-      { id: 9, name: "第 9 關｜大師：危機四伏", locked: ["rock"] },
-      { id: 10, name: "第 10 關｜大師：終極草原", locked: [] }
-    ];
-
-    // 遊戲狀態
-    let currentUser = null;
-    let userProgress = { cleared: {}, totalScore: 0, totalTime: 0 }; // 記憶體快取
-    let leaderboardCache = { data: null, fetchedAt: 0 };
-
-    let currentLevelIdx = 0;
-    let placements = {}; // pieceId -> { q, r, rot, locked }
-    let selectedPieceId = "croco";
-    let currentRot = 0;
-    let moves = 0;
-    let startTime = Date.now();
-    let timerInterval = null;
-    let levelSolved = false;
-
-    const HEX_SIZE = 38;
-    function hexToPixel(q, r) {
-      const x = HEX_SIZE * (Math.sqrt(3) * q + (Math.sqrt(3) / 2) * r);
-      const y = HEX_SIZE * ((3 / 2) * r);
+    function axialToPixel(q, r, size = HEX_SIZE) {
+      const x = size * (Math.sqrt(3) * q + (Math.sqrt(3) / 2) * r);
+      const y = size * ((3 / 2) * r);
       return { x, y };
     }
-    function hexPoints(cx, cy, size = HEX_SIZE - 2) {
+
+    function getHexPoints(cx, cy, size = HEX_SIZE) {
       const pts = [];
       for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI / 180) * (60 * i - 30);
-        pts.push(`${(cx + size * Math.cos(ang)).toFixed(1)},${(cy + size * Math.sin(ang)).toFixed(1)}`);
+        const angleDeg = 60 * i - 30;
+        const angleRad = (Math.PI / 180) * angleDeg;
+        const px = cx + size * Math.cos(angleRad);
+        const py = cy + size * Math.sin(angleRad);
+        pts.push(`${px.toFixed(2)},${py.toFixed(2)}`);
       }
-      return pts.join(" ");
+      return pts.join(' ');
     }
 
-    // 初始化關卡選單
-    const levelSelect = document.getElementById("levelSelect");
-    LEVELS.forEach((lv, idx) => {
-      const opt = document.createElement("option");
-      opt.value = idx;
-      opt.textContent = lv.name;
-      levelSelect.appendChild(opt);
-    });
+    function rotateCoordCW(q, r, steps = 1) {
+      let nq = q;
+      let nr = r;
+      const normSteps = ((steps % 6) + 6) % 6;
+      for (let i = 0; i < normSteps; i++) {
+        const nextQ = -nr;
+        const nextR = nq + nr;
+        nq = nextQ;
+        nr = nextR;
+      }
+      return { q: nq, r: nr };
+    }
 
-    function loadLevel(idx) {
-      currentLevelIdx = idx;
-      levelSelect.value = idx;
-      placements = {};
-      moves = 0;
-      levelSolved = false;
-      document.getElementById("movesText").textContent = "0";
-      document.getElementById("winBanner").style.display = "none";
+    const PIECES_DEF = [
+      {
+        id: 'croc',
+        name: '鱷魚潛伏',
+        type: 'crocodile',
+        badgeColor: '#059669',
+        tint: 'rgba(52, 211, 153, 0.24)',
+        stroke: '#047857',
+        cells: [
+          { q: 0, r: 0, feature: 'crocodile', dir: 0 },
+          { q: 1, r: 0, feature: 'bush' },
+          { q: 0, r: 1, feature: 'clear' }
+        ]
+      },
+      {
+        id: 'ele1',
+        name: '長鼻大象 A',
+        type: 'elephant',
+        badgeColor: '#64748b',
+        tint: 'rgba(148, 163, 184, 0.28)',
+        stroke: '#475569',
+        cells: [
+          { q: 0, r: 0, feature: 'elephant', dir: 0 },
+          { q: 0, r: 1, feature: 'rock' },
+          { q: -1, r: 1, feature: 'clear' }
+        ]
+      },
+      {
+        id: 'ele2',
+        name: '長鼻大象 B',
+        type: 'elephant',
+        badgeColor: '#64748b',
+        tint: 'rgba(148, 163, 184, 0.28)',
+        stroke: '#475569',
+        cells: [
+          { q: 0, r: 0, feature: 'elephant', dir: 5 },
+          { q: 1, r: 0, feature: 'bush' },
+          { q: 0, r: 1, feature: 'clear' }
+        ]
+      },
+      {
+        id: 'ele3',
+        name: '長鼻大象 C',
+        type: 'elephant',
+        badgeColor: '#64748b',
+        tint: 'rgba(148, 163, 184, 0.28)',
+        stroke: '#475569',
+        cells: [
+          { q: 0, r: 0, feature: 'elephant', dir: 1 },
+          { q: -1, r: 0, feature: 'rock' },
+          { q: 0, r: -1, feature: 'clear' }
+        ]
+      },
+      {
+        id: 'gir1',
+        name: '長頸鹿 A',
+        type: 'giraffe',
+        badgeColor: '#d97706',
+        tint: 'rgba(251, 191, 36, 0.26)',
+        stroke: '#b45309',
+        cells: [
+          { q: 0, r: 0, feature: 'giraffe', dir: 0 },
+          { q: -1, r: 1, feature: 'bush' },
+          { q: 0, r: -1, feature: 'clear' }
+        ]
+      },
+      {
+        id: 'gir2',
+        name: '長頸鹿 B',
+        type: 'giraffe',
+        badgeColor: '#d97706',
+        tint: 'rgba(251, 191, 36, 0.26)',
+        stroke: '#b45309',
+        cells: [
+          { q: 0, r: 0, feature: 'giraffe', dir: 4 },
+          { q: 1, r: 0, feature: 'rock' }
+        ]
+      },
+      {
+        id: 'rock1',
+        name: '巨石與灌木',
+        type: 'terrain',
+        badgeColor: '#78716c',
+        tint: 'rgba(168, 162, 158, 0.26)',
+        stroke: '#57534e',
+        cells: [
+          { q: 0, r: 0, feature: 'rock' },
+          { q: 1, r: 0, feature: 'bush' }
+        ]
+      }
+    ];
 
-      const lv = LEVELS[idx];
-      lv.locked.forEach(pid => {
-        placements[pid] = { ...MASTER_SOLUTION[pid], locked: true };
+    function getTransformedCells(pieceDef, anchorQ, anchorR, rotation) {
+      const rot = ((rotation % 6) + 6) % 6;
+      return pieceDef.cells.map(cell => {
+        const rotated = rotateCoordCW(cell.q, cell.r, rot);
+        const wq = anchorQ + rotated.q;
+        const wr = anchorR + rotated.r;
+        const wdir = cell.dir !== undefined ? (cell.dir + rot) % 6 : undefined;
+        return {
+          q: wq,
+          r: wr,
+          key: hexKey(wq, wr),
+          feature: cell.feature,
+          dir: wdir
+        };
       });
-
-      const firstFree = PIECES.find(p => !placements[p.id]);
-      selectedPieceId = firstFree ? firstFree.id : PIECES[0].id;
-      currentRot = 0;
-
-      startTime = Date.now();
-      clearInterval(timerInterval);
-      timerInterval = setInterval(updateTimer, 500);
-      updateTimer();
-      renderAll();
     }
 
-    function updateTimer() {
-      if (levelSolved) return;
-      const sec = Math.floor((Date.now() - startTime) / 1000);
-      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
-      const ss = String(sec % 60).padStart(2, "0");
-      document.getElementById("timerText").textContent = `${mm}:${ss}`;
-    }
+    const LEVELS = [
+      { id: 1, title: '第 1 關：初探草原', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'ele1', 'gir1'] },
+      { id: 2, title: '第 2 關：雙池分界', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'ele2', 'rock1'] },
+      { id: 3, title: '第 3 關：綠洲水源', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'gir2', 'ele3'] },
+      { id: 4, title: '第 4 關：蜿蜒河道', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'ele1'] },
+      { id: 5, title: '第 5 關：三潭映月', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', water: [], solution: null, fixedPieces: ['ele2', 'gir1'] },
+      { id: 6, title: '第 6 關：岸邊守望', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'rock1'] },
+      { id: 7, title: '第 7 關：迷霧沼澤', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', water: [], solution: null, fixedPieces: ['gir2', 'rock1'] },
+      { id: 8, title: '第 8 關：危機四伏', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', water: [], solution: null, fixedPieces: ['ele3'] },
+      { id: 9, title: '第 9 關：隱匿獵手', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', water: [], solution: null, fixedPieces: ['rock1'] },
+      { id: 10, title: '第 10 關：草原王者', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', water: [], solution: null, fixedPieces: ['gir1'] }
+    ];
 
-    function evaluateBoard() {
-      const cellMap = new Map(); // key -> array of cell objs
-      let overlap = false;
-      let outOfBounds = false;
-
-      for (const piece of PIECES) {
-        const pl = placements[piece.id];
-        if (!pl) continue;
-        const cells = getPlacedCells(piece, pl);
-        for (const c of cells) {
-          if (!BOARD_SET.has(c.key)) outOfBounds = true;
-          if (!cellMap.has(c.key)) cellMap.set(c.key, []);
-          cellMap.get(c.key).push(c);
-          if (cellMap.get(c.key).length > 1) overlap = true;
-        }
-      }
-
-      // BFS 找出所有連通水域（water 與 croco 皆屬於水域節點）
-      const waterTypes = new Set(["water", "croco"]);
+    function computePonds(waterSet) {
       const visited = new Set();
-      const dangerKeys = new Set();
-      let waterSafe = true;
+      const ponds = [];
+      const hexToPondIdx = new Map();
 
-      for (const [key, list] of cellMap.entries()) {
-        const top = list[0];
-        if (!waterTypes.has(top.type) || visited.has(key)) continue;
+      for (const wKey of waterSet) {
+        if (visited.has(wKey)) continue;
+        const pond = new Set();
+        const queue = [wKey];
+        visited.add(wKey);
+        pond.add(wKey);
 
-        const queue = [key];
-        const component = [];
-        let hasCroco = false;
-        visited.add(key);
-
-        while (queue.length) {
-          const cur = queue.shift();
-          component.push(cur);
-          const [cq, cr] = cur.split(",").map(Number);
-          const curObj = cellMap.get(cur)[0];
-          if (curObj.type === "croco") hasCroco = true;
-
-          const dirs = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
-          for (const [dq, dr] of dirs) {
-            const nk = `${cq + dq},${cr + dr}`;
-            if (!visited.has(nk) && cellMap.has(nk) && waterTypes.has(cellMap.get(nk)[0].type)) {
+        while (queue.length > 0) {
+          const curr = queue.shift();
+          const [cq, cr] = curr.split(',').map(Number);
+          for (const d of DIRS) {
+            const nk = hexKey(cq + d.q, cr + d.r);
+            if (waterSet.has(nk) && !visited.has(nk)) {
               visited.add(nk);
+              pond.add(nk);
               queue.push(nk);
             }
           }
         }
+        const idx = ponds.length;
+        ponds.push(pond);
+        for (const k of pond) hexToPondIdx.set(k, idx);
+      }
+      return { ponds, hexToPondIdx };
+    }
 
-        // 檢查是否有大象或長頸鹿相鄰此連通池塘
-        if (hasCroco) {
-          let preyDrinking = false;
-          for (const wk of component) {
-            const [wq, wr] = wk.split(",").map(Number);
-            const dirs = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
-            for (const [dq, dr] of dirs) {
-              const nk = `${wq + dq},${wr + dr}`;
-              if (cellMap.has(nk)) {
-                const nt = cellMap.get(nk)[0].type;
-                if (nt === "elephant" || nt === "giraffe") {
-                  preyDrinking = true;
-                }
+    function solveTilingAndWater(seedIndex) {
+      const placementsByPiece = PIECES_DEF.map(p => {
+        const list = [];
+        for (const h of BOARD_HEXES) {
+          for (let rot = 0; rot < 6; rot++) {
+            const cells = getTransformedCells(p, h.q, h.r, rot);
+            if (cells.every(c => BOARD_KEYS.has(c.key))) {
+              const animal = cells.find(c => ['crocodile', 'elephant', 'giraffe'].includes(c.feature));
+              if (animal && (animal.feature === 'elephant' || animal.feature === 'giraffe')) {
+                const targetQ = animal.q + DIRS[animal.dir].q;
+                const targetR = animal.r + DIRS[animal.dir].r;
+                if (!BOARD_KEYS.has(hexKey(targetQ, targetR))) continue;
+              }
+              list.push({ q: h.q, r: h.r, rot, cells });
+            }
+          }
+        }
+        list.sort((a, b) => {
+          const ha = ((a.q * 31 + a.r * 17 + a.rot * 13 + seedIndex * 7) % 97);
+          const hb = ((b.q * 31 + b.r * 17 + b.rot * 13 + seedIndex * 7) % 97);
+          return ha - hb;
+        });
+        return list;
+      });
+
+      const occupied = new Set();
+      const chosen = new Array(PIECES_DEF.length);
+
+      function backtrack(idx) {
+        if (idx === PIECES_DEF.length) {
+          const mustWater = new Set();
+          const mustLand = new Set();
+          let crocKey = null;
+          const drinkTargets = [];
+
+          for (let i = 0; i < chosen.length; i++) {
+            for (const c of chosen[i].cells) {
+              if (c.feature === 'crocodile') {
+                crocKey = c.key;
+                mustWater.add(c.key);
+              } else if (c.feature === 'elephant' || c.feature === 'giraffe') {
+                mustLand.add(c.key);
+                const tq = c.q + DIRS[c.dir].q;
+                const tr = c.r + DIRS[c.dir].r;
+                const tk = hexKey(tq, tr);
+                mustWater.add(tk);
+                drinkTargets.push(tk);
               }
             }
           }
-          if (preyDrinking) {
-            waterSafe = false;
-            component.forEach(k => dangerKeys.add(k));
+
+          for (const w of mustWater) {
+            if (mustLand.has(w)) return false;
+          }
+
+          const waterSet = new Set(mustWater);
+          const [cq, cr] = crocKey.split(',').map(Number);
+          let crocNeighbors = 0;
+          for (const d of DIRS) {
+            if (waterSet.has(hexKey(cq + d.q, cr + d.r))) crocNeighbors++;
+          }
+          if (crocNeighbors === 0) {
+            for (const d of DIRS) {
+              const nk = hexKey(cq + d.q, cr + d.r);
+              if (BOARD_KEYS.has(nk) && !mustLand.has(nk)) {
+                waterSet.add(nk);
+                break;
+              }
+            }
+          }
+
+          const { hexToPondIdx } = computePonds(waterSet);
+          const crocPond = hexToPondIdx.get(crocKey);
+          for (const dt of drinkTargets) {
+            if (hexToPondIdx.get(dt) === crocPond) return false;
+          }
+
+          const { ponds } = computePonds(waterSet);
+          for (const pond of ponds) {
+            if (pond.size < 2) {
+              let expanded = false;
+              for (const pk of pond) {
+                const [pq, pr] = pk.split(',').map(Number);
+                for (const d of DIRS) {
+                  const nk = hexKey(pq + d.q, pr + d.r);
+                  if (BOARD_KEYS.has(nk) && !mustLand.has(nk) && !waterSet.has(nk)) {
+                    const testWater = new Set(waterSet);
+                    testWater.add(nk);
+                    const testPonds = computePonds(testWater);
+                    const testCrocPond = testPonds.hexToPondIdx.get(crocKey);
+                    if (drinkTargets.every(dt => testPonds.hexToPondIdx.get(dt) !== testCrocPond)) {
+                      waterSet.add(nk);
+                      expanded = true;
+                      break;
+                    }
+                  }
+                }
+                if (expanded) break;
+              }
+            }
+          }
+
+          return { waterSet, chosen: [...chosen] };
+        }
+
+        for (const cand of placementsByPiece[idx]) {
+          let overlap = false;
+          for (const c of cand.cells) {
+            if (occupied.has(c.key)) {
+              overlap = true;
+              break;
+            }
+          }
+          if (overlap) continue;
+
+          for (const c of cand.cells) occupied.add(c.key);
+          chosen[idx] = cand;
+          const res = backtrack(idx + 1);
+          if (res) return res;
+          for (const c of cand.cells) occupied.delete(c.key);
+        }
+        return null;
+      }
+
+      return backtrack(0);
+    }
+
+    LEVELS.forEach((lvl, index) => {
+      const generated = solveTilingAndWater(index * 11 + 3);
+      if (generated) {
+        lvl.water = Array.from(generated.waterSet);
+        const solMap = {};
+        generated.chosen.forEach((placement, pIdx) => {
+          const pId = PIECES_DEF[pIdx].id;
+          solMap[pId] = { q: placement.q, r: placement.r, rot: placement.rot };
+        });
+        lvl.solution = solMap;
+      }
+    });
+
+    const state = {
+      currentLevelIdx: 0,
+      placedPieces: {},
+      selectedPieceId: null,
+      selectedRot: 0,
+      hoverHex: null,
+      isSolved: false,
+      completedLevels: new Set(),
+      levelStartTime: Date.now(),
+      elapsedSeconds: 0,
+      timerInterval: null,
+      movesCount: 0,
+      user: null,
+      nickname: '',
+      levelRecords: {},
+      leaderboardList: [],
+      lastLeaderboardFetch: 0
+    };
+
+    const boardSvg = document.getElementById('boardSvg');
+    const terrainLayer = document.getElementById('terrainLayer');
+    const pondHighlightLayer = document.getElementById('pondHighlightLayer');
+    const placedPiecesLayer = document.getElementById('placedPiecesLayer');
+    const previewLayer = document.getElementById('previewLayer');
+    const hitLayer = document.getElementById('hitLayer');
+    const pieceTray = document.getElementById('pieceTray');
+    const levelSelect = document.getElementById('levelSelect');
+    const difficultyBadge = document.getElementById('difficultyBadge');
+    const placedCounter = document.getElementById('placedCounter');
+    const toastBanner = document.getElementById('toastBanner');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const movesDisplay = document.getElementById('movesDisplay');
+
+    function formatDuration(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const mins = String(Math.floor(s / 60)).padStart(2, '0');
+      const secs = String(s % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function startLevelTimer() {
+      clearInterval(state.timerInterval);
+      state.levelStartTime = Date.now();
+      state.elapsedSeconds = 0;
+      timerDisplay.textContent = '00:00';
+      state.timerInterval = setInterval(() => {
+        if (!state.isSolved && state.user) {
+          state.elapsedSeconds = Math.floor((Date.now() - state.levelStartTime) / 1000);
+          timerDisplay.textContent = formatDuration(state.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function stopLevelTimer() {
+      clearInterval(state.timerInterval);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBanner.style.opacity = '0';
+      }, 2400);
+    }
+
+    function renderFeatureSVG(feature, dir = 0, isPreview = false) {
+      const rotDeg = dir * 60;
+      const opacityAttr = isPreview ? 'opacity="0.85"' : '';
+
+      if (feature === 'crocodile') {
+        return `
+          <g transform="rotate(${rotDeg})" ${opacityAttr}>
+            <ellipse cx="0" cy="2" rx="26" ry="12" fill="rgba(6, 78, 59, 0.35)"/>
+            <path d="M-28,0 Q-18,-9 -6,-9 L10,-8 Q22,-7 30,-2 L30,2 Q22,7 10,8 L-6,9 Q-18,9 -28,0 Z"
+                  fill="#16a34a" stroke="#052e16" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M-16,-4 L-12,0 L-16,4 M-8,-5 L-4,0 L-8,5 M0,-5 L4,0 L0,5 M8,-4 L12,0 L8,4"
+                  fill="none" stroke="#86efac" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M21,-5 L23,-7 L25,-4 M21,5 L23,7 L25,4" fill="#fff" stroke="#052e16" stroke-width="1"/>
+            <circle cx="13" cy="-5.5" r="3.4" fill="#fef08a" stroke="#052e16" stroke-width="1.5"/>
+            <circle cx="14" cy="-5.5" r="1.4" fill="#052e16"/>
+            <circle cx="13" cy="5.5" r="3.4" fill="#fef08a" stroke="#052e16" stroke-width="1.5"/>
+            <circle cx="14" cy="5.5" r="1.4" fill="#052e16"/>
+          </g>
+        `;
+      }
+
+      if (feature === 'elephant') {
+        return `
+          <g transform="rotate(${rotDeg})" ${opacityAttr}>
+            <ellipse cx="-2" cy="3" rx="20" ry="17" fill="rgba(30, 41, 59, 0.3)"/>
+            <path d="M12,-4 Q28,-5 42,-2 Q46,0 42,3 Q28,4 12,4 Z"
+                  fill="#94a3b8" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="45" cy="0" r="3.5" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2"/>
+            <ellipse cx="3" cy="-16" rx="8" ry="6" transform="rotate(-15 3 -16)" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+            <ellipse cx="3" cy="16" rx="8" ry="6" transform="rotate(15 3 16)" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+            <path d="M14,-7 Q23,-10 27,-7" fill="none" stroke="#fef9c3" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M14,7 Q23,10 27,7" fill="none" stroke="#fef9c3" stroke-width="2.8" stroke-linecap="round"/>
+            <ellipse cx="-3" cy="0" rx="18" ry="15" fill="#94a3b8" stroke="#1e293b" stroke-width="2.2"/>
+            <circle cx="10" cy="0" r="10.5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="12" cy="-5" r="1.8" fill="#0f172a"/>
+            <circle cx="12" cy="5" r="1.8" fill="#0f172a"/>
+            <path d="M-21,0 L-26,2" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+
+      if (feature === 'giraffe') {
+        return `
+          <g transform="rotate(${rotDeg})" ${opacityAttr}>
+            <ellipse cx="-3" cy="3" rx="17" ry="13" fill="rgba(120, 53, 15, 0.28)"/>
+            <ellipse cx="-6" cy="0" rx="15" ry="11.5" fill="#fbbf24" stroke="#78350f" stroke-width="2.2"/>
+            <circle cx="-10" cy="-4" r="3.2" fill="#92400e"/>
+            <circle cx="-4" cy="4" r="3.5" fill="#92400e"/>
+            <circle cx="-12" cy="4" r="2.5" fill="#92400e"/>
+            <path d="M4,-4.5 L36,-3.5 L36,3.5 L4,4.5 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+            <circle cx="15" cy="-1" r="2.3" fill="#92400e"/>
+            <circle cx="24" cy="1.5" r="2.2" fill="#92400e"/>
+            <ellipse cx="39" cy="0" rx="6.5" ry="5" fill="#fde68a" stroke="#78350f" stroke-width="2"/>
+            <line x1="35" y1="-4" x2="32" y2="-8" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+            <line x1="35" y1="4" x2="32" y2="8" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="32" cy="-8" r="1.8" fill="#78350f"/>
+            <circle cx="32" cy="8" r="1.8" fill="#78350f"/>
+            <circle cx="39" cy="-2.8" r="1.3" fill="#451a03"/>
+            <circle cx="39" cy="2.8" r="1.3" fill="#451a03"/>
+          </g>
+        `;
+      }
+
+      if (feature === 'rock') {
+        return `
+          <g ${opacityAttr}>
+            <ellipse cx="1" cy="3" rx="16" ry="12" fill="rgba(41, 37, 36, 0.3)"/>
+            <polygon points="-14,4 -9,-10 5,-12 15,-2 11,10 -5,12" fill="#a8a29e" stroke="#44403c" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="-9,-10 5,-12 2,-2 -10,0" fill="#d6d3d1"/>
+            <polygon points="3,2 13,0 10,9 0,9" fill="#78716c" stroke="#44403c" stroke-width="1.5" stroke-linejoin="round"/>
+          </g>
+        `;
+      }
+
+      if (feature === 'bush') {
+        return `
+          <g ${opacityAttr}>
+            <circle cx="0" cy="2" r="14" fill="rgba(20, 83, 45, 0.25)"/>
+            <circle cx="-6" cy="-4" r="8.5" fill="#4ade80" stroke="#14532d" stroke-width="1.8"/>
+            <circle cx="6" cy="-3" r="8" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
+            <circle cx="0" cy="6" r="9" fill="#16a34a" stroke="#14532d" stroke-width="1.8"/>
+            <circle cx="-4" cy="-5" r="2.5" fill="#bbf7d0" opacity="0.7"/>
+          </g>
+        `;
+      }
+
+      return '';
+    }
+
+    function getCurrentLevel() {
+      return LEVELS[state.currentLevelIdx];
+    }
+
+    function evaluateBoardState() {
+      const level = getCurrentLevel();
+      const waterSet = new Set(level.water);
+      const { ponds, hexToPondIdx } = computePonds(waterSet);
+
+      const cellOccupants = new Map();
+      let hasOverlap = false;
+      let crocHexKey = null;
+      const herbivores = [];
+
+      for (const [pieceId, placement] of Object.entries(state.placedPieces)) {
+        const pDef = PIECES_DEF.find(p => p.id === pieceId);
+        const cells = getTransformedCells(pDef, placement.q, placement.r, placement.rot);
+
+        for (const c of cells) {
+          if (cellOccupants.has(c.key)) {
+            hasOverlap = true;
+          }
+          cellOccupants.set(c.key, { pieceId, feature: c.feature, dir: c.dir });
+
+          if (c.feature === 'crocodile') {
+            crocHexKey = c.key;
+          } else if (c.feature === 'elephant' || c.feature === 'giraffe') {
+            const tq = c.q + DIRS[c.dir].q;
+            const tr = c.r + DIRS[c.dir].r;
+            herbivores.push({
+              pieceId,
+              feature: c.feature,
+              q: c.q,
+              r: c.r,
+              key: c.key,
+              dir: c.dir,
+              targetKey: hexKey(tq, tr)
+            });
           }
         }
       }
 
-      const allPlaced = Object.keys(placements).length === PIECES.length;
-      const noOverlap = !overlap && !outOfBounds;
+      const crocPlaced = crocHexKey !== null;
+      const crocInWater = crocPlaced && waterSet.has(crocHexKey);
+      const crocPondIdx = crocInWater ? hexToPondIdx.get(crocHexKey) : -1;
 
-      setRuleState("ruleAllPlaced", allPlaced);
-      setRuleState("ruleFixedMatch", true);
-      setRuleState("ruleWaterSafe", waterSafe);
-      setRuleState("ruleNoOverlap", noOverlap);
+      const allHerbivoresPlaced = herbivores.length === 5;
+      let allHerbivoresValidDrink = true;
+      let anyHerbivoreInvalid = false;
 
-      if (allPlaced && waterSafe && noOverlap && !levelSolved) {
-        onLevelWin();
-      }
-
-      return { cellMap, dangerKeys };
-    }
-
-    function setRuleState(id, ok) {
-      const el = document.getElementById(id);
-      el.className = ok ? "pass" : "fail";
-      el.textContent = (ok ? "✅ " : "⚠️ ") + el.textContent.replace(/^[⬜✅⚠️]\s*/, "");
-    }
-
-    async function onLevelWin() {
-      levelSolved = true;
-      clearInterval(timerInterval);
-      const elapsed = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
-      const lv = LEVELS[currentLevelIdx];
-      const score = Math.max(100, (currentLevelIdx + 1) * 250 - elapsed * 2 - moves * 5);
-
-      document.getElementById("winBanner").style.display = "block";
-      document.getElementById("winSummary").textContent =
-        `耗時 ${elapsed} 秒｜步數 ${moves} 步｜獲得積分 ${score} 分`;
-
-      // Dirty-Check：僅在首次通關或刷新個人最佳紀錄時才寫入 Firestore
-      const prev = userProgress.cleared[lv.id];
-      const isBetter = !prev || score > prev.score || (score === prev.score && elapsed < prev.time);
-
-      if (isBetter && currentUser) {
-        userProgress.cleared[lv.id] = { score, time: elapsed, moves };
-        recalcTotals();
-        updateHeaderStats();
-        try {
-          const displayName = currentUser.displayName || (currentUser.isAnonymous ? "訪客探險家" : currentUser.email.split("@")[0]);
-          await setDoc(doc(db, "players", currentUser.uid), {
-            uid: currentUser.uid,
-            nickname: displayName,
-            clearedCount: Object.keys(userProgress.cleared).length,
-            totalScore: userProgress.totalScore,
-            totalTime: userProgress.totalTime,
-            cleared: userProgress.cleared,
-            updatedAt: serverTimestamp()
-          }, { merge: true });
-          // 強制失效排行榜快取，讓玩家打開排行榜時可看到最新名次
-          leaderboardCache.fetchedAt = 0;
-        } catch (err) {
-          console.error("儲存雲端紀錄失敗：", err);
+      for (const h of herbivores) {
+        const onLand = !waterSet.has(h.key);
+        const targetIsWater = waterSet.has(h.targetKey);
+        if (!onLand || !targetIsWater) {
+          allHerbivoresValidDrink = false;
+          anyHerbivoreInvalid = true;
         }
       }
-    }
 
-    function recalcTotals() {
-      let totalScore = 0, totalTime = 0;
-      Object.values(userProgress.cleared).forEach(r => {
-        totalScore += r.score || 0;
-        totalTime += r.time || 0;
-      });
-      userProgress.totalScore = totalScore;
-      userProgress.totalTime = totalTime;
-    }
-
-    function renderAll() {
-      const { cellMap, dangerKeys } = evaluateBoard();
-      renderBoard(cellMap, dangerKeys);
-      renderTray();
-    }
-
-    function renderBoard(cellMap, dangerKeys) {
-      const svg = document.getElementById("board");
-      svg.innerHTML = "";
-
-      for (const cell of BOARD_CELLS) {
-        const { x, y } = hexToPixel(cell.q, cell.r);
-        const list = cellMap.get(cell.key) || [];
-        const top = list[0];
-
-        let fill = "#d9c39e";
-        let stroke = "#b89f78";
-        let emoji = "";
-
-        if (top) {
-          if (top.type === "water") { fill = "#38bdf8"; stroke = "#0284c7"; emoji = "💧"; }
-          else if (top.type === "croco") { fill = "#16a34a"; stroke = "#14532d"; emoji = "🐊"; }
-          else if (top.type === "elephant") { fill = "#94a3b8"; stroke = "#334155"; emoji = "🐘"; }
-          else if (top.type === "giraffe") { fill = "#fbbf24"; stroke = "#b45309"; emoji = "🦒"; }
-          else if (top.type === "rock") { fill = "#a8a29e"; stroke = "#57534e"; emoji = "🪨"; }
-        }
-
-        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-        poly.setAttribute("points", hexPoints(x, y));
-        poly.setAttribute("fill", fill);
-        poly.setAttribute("stroke", list.length > 1 ? "#dc2626" : stroke);
-        poly.setAttribute("stroke-width", list.length > 1 ? "4" : "2.5");
-        poly.classList.add("hex-cell");
-        if (dangerKeys.has(cell.key)) poly.classList.add("danger-pulse");
-
-        poly.addEventListener("click", () => handleCellClick(cell.q, cell.r));
-        poly.addEventListener("contextmenu", (e) => {
-          e.preventDefault();
-          rotateSelected();
-        });
-        svg.appendChild(poly);
-
-        if (emoji) {
-          const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          txt.setAttribute("x", x);
-          txt.setAttribute("y", y + 7);
-          txt.setAttribute("text-anchor", "middle");
-          txt.setAttribute("font-size", "20");
-          txt.setAttribute("pointer-events", "none");
-          txt.textContent = emoji;
-          svg.appendChild(txt);
-        }
-
-        if (top && placements[top.pieceId]?.locked) {
-          const lock = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          lock.setAttribute("x", x + 14);
-          lock.setAttribute("y", y - 12);
-          lock.setAttribute("font-size", "10");
-          lock.setAttribute("pointer-events", "none");
-          lock.textContent = "🔒";
-          svg.appendChild(lock);
+      let pondSafe = true;
+      let dangerPondIdx = -1;
+      for (const h of herbivores) {
+        if (waterSet.has(h.targetKey)) {
+          const targetPond = hexToPondIdx.get(h.targetKey);
+          if (crocPondIdx !== -1 && targetPond === crocPondIdx) {
+            pondSafe = false;
+            dangerPondIdx = crocPondIdx;
+          }
         }
       }
+
+      const placedCount = Object.keys(state.placedPieces).length;
+      const allFit = placedCount === 7 && !hasOverlap && cellOccupants.size === 19;
+      const isVictory = crocInWater && allHerbivoresPlaced && allHerbivoresValidDrink && pondSafe && allFit;
+
+      return {
+        waterSet,
+        ponds,
+        hexToPondIdx,
+        crocPlaced,
+        crocInWater,
+        crocPondIdx,
+        herbivores,
+        allHerbivoresPlaced,
+        allHerbivoresValidDrink,
+        anyHerbivoreInvalid,
+        pondSafe,
+        dangerPondIdx,
+        placedCount,
+        allFit,
+        isVictory
+      };
     }
 
-    function renderTray() {
-      const tray = document.getElementById("pieceTray");
-      tray.innerHTML = "";
+    function updateChecklistUI(evalRes) {
+      placedCounter.textContent = `${evalRes.placedCount} / 7 片`;
 
-      for (const p of PIECES) {
-        const pl = placements[p.id];
-        const card = document.createElement("div");
-        card.className = "piece-card" +
-          (selectedPieceId === p.id ? " selected" : "") +
-          (pl ? " placed" : "");
+      const setRuleStatus = (elId, status) => {
+        const el = document.getElementById(elId);
+        const icon = el.querySelector('.status-icon');
+        el.classList.remove('bg-emerald-100/90', 'border-emerald-400', 'bg-rose-100/90', 'border-rose-400', 'bg-white/75', 'border-amber-200');
 
-        const rotShown = selectedPieceId === p.id ? currentRot : (pl ? pl.rot : 0);
-        card.innerHTML = `
-          <div style="font-size:1.5rem;">${p.icon}</div>
-          <div class="piece-title">${p.name}</div>
-          <div class="piece-sub">${pl ? (pl.locked ? "🔒 關卡鎖定" : "已放置（點選可選取）") : `角度 ${rotShown * 60}°`}</div>
-        `;
-        card.addEventListener("click", () => {
-          selectedPieceId = p.id;
-          if (pl) currentRot = pl.rot;
-          renderTray();
-        });
-        tray.appendChild(card);
-      }
-    }
-
-    function handleCellClick(q, r) {
-      if (levelSolved) return;
-      const piece = PIECES.find(p => p.id === selectedPieceId);
-      if (!piece) return;
-      if (placements[piece.id]?.locked) return;
-
-      const candidate = { q, r, rot: currentRot, locked: false };
-      const cells = getPlacedCells(piece, candidate);
-      if (cells.some(c => !BOARD_SET.has(c.key))) return;
-
-      placements[piece.id] = candidate;
-      moves++;
-      document.getElementById("movesText").textContent = String(moves);
-      renderAll();
-    }
-
-    function rotateSelected() {
-      if (levelSolved) return;
-      currentRot = (currentRot + 1) % 6;
-      const pl = placements[selectedPieceId];
-      if (pl && !pl.locked) {
-        const piece = PIECES.find(p => p.id === selectedPieceId);
-        const candidate = { ...pl, rot: currentRot };
-        const cells = getPlacedCells(piece, candidate);
-        if (!cells.some(c => !BOARD_SET.has(c.key))) {
-          placements[selectedPieceId] = candidate;
-          moves++;
-          document.getElementById("movesText").textContent = String(moves);
-        }
-      }
-      renderAll();
-    }
-
-    // 控制項事件
-    document.getElementById("rotateBtn").addEventListener("click", rotateSelected);
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "r" || e.key === "R") rotateSelected();
-    });
-    document.getElementById("removeSelectedBtn").addEventListener("click", () => {
-      if (placements[selectedPieceId] && !placements[selectedPieceId].locked) {
-        delete placements[selectedPieceId];
-        renderAll();
-      }
-    });
-    document.getElementById("resetBtn").addEventListener("click", () => loadLevel(currentLevelIdx));
-    levelSelect.addEventListener("change", (e) => loadLevel(Number(e.target.value)));
-    document.getElementById("nextLevelBtn").addEventListener("click", () => {
-      loadLevel((currentLevelIdx + 1) % LEVELS.length);
-    });
-
-    // Firebase Auth 邏輯
-    let authMode = "login";
-    const tabLogin = document.getElementById("tabLogin");
-    const tabRegister = document.getElementById("tabRegister");
-    const nicknameField = document.getElementById("nicknameField");
-    const emailSubmitBtn = document.getElementById("emailSubmitBtn");
-    const authError = document.getElementById("authError");
-
-    tabLogin.addEventListener("click", () => {
-      authMode = "login";
-      tabLogin.classList.add("active");
-      tabRegister.classList.remove("active");
-      nicknameField.style.display = "none";
-      emailSubmitBtn.textContent = "登入並開始遊戲";
-      authError.textContent = "";
-    });
-    tabRegister.addEventListener("click", () => {
-      authMode = "register";
-      tabRegister.classList.add("active");
-      tabLogin.classList.remove("active");
-      nicknameField.style.display = "flex";
-      emailSubmitBtn.textContent = "建立帳號並開始遊戲";
-      authError.textContent = "";
-    });
-
-    emailSubmitBtn.addEventListener("click", async () => {
-      authError.textContent = "";
-      const email = document.getElementById("emailInput").value.trim();
-      const pass = document.getElementById("passwordInput").value;
-      const nick = document.getElementById("nicknameInput").value.trim();
-      try {
-        if (authMode === "register") {
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          if (nick) await updateProfile(cred.user, { displayName: nick });
+        if (status === 'pass') {
+          icon.textContent = '✅';
+          el.classList.add('bg-emerald-100/90', 'border-emerald-400');
+        } else if (status === 'fail') {
+          icon.textContent = '❌';
+          el.classList.add('bg-rose-100/90', 'border-rose-400');
         } else {
-          await signInWithEmailAndPassword(auth, email, pass);
+          icon.textContent = '⏳';
+          el.classList.add('bg-white/75', 'border-amber-200');
         }
-      } catch (err) {
-        authError.textContent = "驗證失敗：" + err.message;
+      };
+
+      if (!evalRes.crocPlaced) setRuleStatus('rule-croc', 'pending');
+      else setRuleStatus('rule-croc', evalRes.crocInWater ? 'pass' : 'fail');
+
+      if (evalRes.anyHerbivoreInvalid) setRuleStatus('rule-drink', 'fail');
+      else if (evalRes.allHerbivoresPlaced && evalRes.allHerbivoresValidDrink) setRuleStatus('rule-drink', 'pass');
+      else setRuleStatus('rule-drink', 'pending');
+
+      if (!evalRes.pondSafe) setRuleStatus('rule-safe', 'fail');
+      else if (evalRes.crocInWater && evalRes.allHerbivoresPlaced && evalRes.allHerbivoresValidDrink) setRuleStatus('rule-safe', 'pass');
+      else setRuleStatus('rule-safe', 'pending');
+
+      setRuleStatus('rule-fit', evalRes.allFit ? 'pass' : 'pending');
+    }
+
+    function renderBoard() {
+      const level = getCurrentLevel();
+      const evalRes = evaluateBoardState();
+      updateChecklistUI(evalRes);
+
+      let terrainHtml = '';
+      for (const h of BOARD_HEXES) {
+        const { x, y } = axialToPixel(h.q, h.r);
+        const isWater = evalRes.waterSet.has(h.key);
+        const pts = getHexPoints(x, y, HEX_SIZE - 1.2);
+
+        if (isWater) {
+          terrainHtml += `
+            <g>
+              <polygon points="${pts}" fill="url(#waterGrad)" stroke="#075985" stroke-width="2" />
+              <ellipse cx="${x}" cy="${y}" rx="18" ry="10" fill="none" stroke="#bae6fd" stroke-width="1.4" stroke-dasharray="6 4" class="water-shimmer"/>
+            </g>
+          `;
+        } else {
+          terrainHtml += `
+            <g>
+              <polygon points="${pts}" fill="url(#landGrad)" stroke="#657c2a" stroke-width="2" />
+              <path d="M${x-8},${y+6} L${x-6},${y+1} M${x-5},${y+6} L${x-4},${y+2} M${x+7},${y-5} L${x+9},${y-9}"
+                    stroke="#4d611d" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
+            </g>
+          `;
+        }
       }
-    });
 
-    document.getElementById("googleLoginBtn").addEventListener("click", async () => {
-      authError.textContent = "";
-      try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
-      } catch (err) {
-        authError.textContent = "Google 登入失敗：" + err.message;
+      for (const h of BOARD_HEXES) {
+        if (!evalRes.waterSet.has(h.key)) continue;
+        const p1 = axialToPixel(h.q, h.r);
+        for (let dIdx = 0; dIdx < 3; dIdx++) {
+          const nq = h.q + DIRS[dIdx].q;
+          const nr = h.r + DIRS[dIdx].r;
+          if (evalRes.waterSet.has(hexKey(nq, nr))) {
+            const p2 = axialToPixel(nq, nr);
+            terrainHtml += `
+              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+                    stroke="#0284c7" stroke-width="34" stroke-linecap="round" opacity="0.85"/>
+              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+                    stroke="#7dd3fc" stroke-width="4" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.75"/>
+            `;
+          }
+        }
       }
-    });
+      terrainLayer.innerHTML = terrainHtml;
 
-    document.getElementById("guestLoginBtn").addEventListener("click", async () => {
-      authError.textContent = "";
-      try {
-        await signInAnonymously(auth);
-      } catch (err) {
-        authError.textContent = "訪客登入失敗：" + err.message;
+      let pondHighlightHtml = '';
+      if (evalRes.dangerPondIdx !== -1) {
+        const dangerPond = evalRes.ponds[evalRes.dangerPondIdx];
+        for (const wKey of dangerPond) {
+          const [wq, wr] = wKey.split(',').map(Number);
+          const { x, y } = axialToPixel(wq, wr);
+          const pts = getHexPoints(x, y, HEX_SIZE - 2.5);
+          pondHighlightHtml += `
+            <polygon points="${pts}" fill="#ef4444" stroke="#dc2626" stroke-width="4" class="danger-pond" pointer-events="none"/>
+          `;
+        }
       }
-    });
+      pondHighlightLayer.innerHTML = pondHighlightHtml;
 
-    document.getElementById("switchAuthBtn").addEventListener("click", () => {
-      document.getElementById("authModal").classList.remove("hidden");
-    });
+      let placedHtml = '';
+      for (const [pieceId, placement] of Object.entries(state.placedPieces)) {
+        const pDef = PIECES_DEF.find(p => p.id === pieceId);
+        const cells = getTransformedCells(pDef, placement.q, placement.r, placement.rot);
 
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (!user) {
-        document.getElementById("authModal").classList.remove("hidden");
+        placedHtml += `<g filter="url(#pieceShadow)" class="cursor-pointer">`;
+        for (const c of cells) {
+          const { x, y } = axialToPixel(c.q, c.r);
+          const pts = getHexPoints(x, y, HEX_SIZE - 3);
+          placedHtml += `
+            <polygon points="${pts}" fill="${pDef.tint}" stroke="${pDef.stroke}" stroke-width="3" stroke-linejoin="round"/>
+          `;
+        }
+        for (let i = 0; i < cells.length; i++) {
+          for (let j = i + 1; j < cells.length; j++) {
+            const dq = cells[j].q - cells[i].q;
+            const dr = cells[j].r - cells[i].r;
+            const isAdj = DIRS.some(d => d.q === dq && d.r === dr);
+            if (isAdj) {
+              const p1 = axialToPixel(cells[i].q, cells[i].r);
+              const p2 = axialToPixel(cells[j].q, cells[j].r);
+              placedHtml += `
+                <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+                      stroke="${pDef.stroke}" stroke-width="26" stroke-linecap="round" opacity="0.22"/>
+              `;
+            }
+          }
+        }
+        for (const c of cells) {
+          const { x, y } = axialToPixel(c.q, c.r);
+          placedHtml += `<g transform="translate(${x}, ${y})">${renderFeatureSVG(c.feature, c.dir)}</g>`;
+
+          if (placement.locked && c.q === placement.q && c.r === placement.r) {
+            placedHtml += `
+              <g transform="translate(${x - 22}, ${y - 22})">
+                <circle cx="0" cy="0" r="8.5" fill="#78350f" stroke="#fde68a" stroke-width="1.5"/>
+                <text x="0" y="3" text-anchor="middle" font-size="9" fill="#fef3c7">🔒</text>
+              </g>
+            `;
+          }
+        }
+        placedHtml += `</g>`;
+      }
+      placedPiecesLayer.innerHTML = placedHtml;
+
+      renderPreview();
+
+      if (evalRes.isVictory && !state.isSolved) {
+        state.isSolved = true;
+        stopLevelTimer();
+        const clearSeconds = Math.max(1, Math.floor((Date.now() - state.levelStartTime) / 1000));
+        state.elapsedSeconds = clearSeconds;
+        timerDisplay.textContent = formatDuration(clearSeconds);
+
+        state.completedLevels.add(level.id);
+        renderLevelSelect();
+        updateHeaderUserUI();
+
+        const diffBonus = (state.currentLevelIdx + 1) * 150;
+        const speedBonus = Math.max(0, 400 - clearSeconds * 2);
+        const moveBonus = Math.max(0, 250 - Math.max(0, state.movesCount - 6) * 20);
+        const stageScore = 1000 + diffBonus + speedBonus + moveBonus;
+
+        recordLevelVictory(level.id, clearSeconds, state.movesCount, stageScore);
+
+        setTimeout(() => {
+          document.getElementById('victoryLevelName').textContent = level.title;
+          document.getElementById('victoryStats').textContent = `${formatDuration(clearSeconds)} / ${state.movesCount}步`;
+          document.getElementById('victoryProgress').textContent = `${state.completedLevels.size} / ${LEVELS.length} 關`;
+          const modal = document.getElementById('victoryModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }, 420);
+      }
+    }
+
+    function renderPreview() {
+      if (!state.selectedPieceId || !state.hoverHex) {
+        previewLayer.innerHTML = '';
         return;
       }
-      document.getElementById("authModal").classList.add("hidden");
-      userProgress = { cleared: {}, totalScore: 0, totalTime: 0 };
 
-      // 單次 getDoc 讀取玩家個人歷史進度並快取於記憶體
+      const pDef = PIECES_DEF.find(p => p.id === state.selectedPieceId);
+      const cells = getTransformedCells(pDef, state.hoverHex.q, state.hoverHex.r, state.selectedRot);
+
+      const occupiedSet = new Set();
+      for (const [pid, placement] of Object.entries(state.placedPieces)) {
+        const opDef = PIECES_DEF.find(p => p.id === pid);
+        for (const c of getTransformedCells(opDef, placement.q, placement.r, placement.rot)) {
+          occupiedSet.add(c.key);
+        }
+      }
+
+      let isValidPos = true;
+      for (const c of cells) {
+        if (!BOARD_KEYS.has(c.key) || occupiedSet.has(c.key)) {
+          isValidPos = false;
+          break;
+        }
+      }
+
+      let html = '';
+      for (const c of cells) {
+        const { x, y } = axialToPixel(c.q, c.r);
+        const pts = getHexPoints(x, y, HEX_SIZE - 2.5);
+        const fill = isValidPos ? 'rgba(250, 204, 21, 0.38)' : 'rgba(239, 68, 68, 0.38)';
+        const stroke = isValidPos ? '#eab308' : '#ef4444';
+
+        html += `
+          <polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="3.5" stroke-dasharray="6 3"/>
+          <g transform="translate(${x}, ${y})">${renderFeatureSVG(c.feature, c.dir, true)}</g>
+        `;
+      }
+      previewLayer.innerHTML = html;
+    }
+
+    function renderPieceTray() {
+      let html = '';
+      for (const pDef of PIECES_DEF) {
+        const isPlaced = Boolean(state.placedPieces[pDef.id]);
+        const isSelected = state.selectedPieceId === pDef.id;
+        const rot = isSelected ? state.selectedRot : 0;
+
+        const previewCells = getTransformedCells(pDef, 0, 0, rot);
+        const pixels = previewCells.map(c => ({ ...c, ...axialToPixel(c.q, c.r, 24) }));
+        const minX = Math.min(...pixels.map(p => p.x)) - 26;
+        const maxX = Math.max(...pixels.map(p => p.x)) + 26;
+        const minY = Math.min(...pixels.map(p => p.y)) - 26;
+        const maxY = Math.max(...pixels.map(p => p.y)) + 26;
+        const vbW = Math.max(96, maxX - minX);
+        const vbH = Math.max(82, maxY - minY);
+        const vbX = (minX + maxX) / 2 - vbW / 2;
+        const vbY = (minY + maxY) / 2 - vbH / 2;
+
+        let miniSvg = '';
+        for (const pc of pixels) {
+          const pts = getHexPoints(pc.x, pc.y, 22.5);
+          miniSvg += `<polygon points="${pts}" fill="${pDef.tint}" stroke="${pDef.stroke}" stroke-width="2"/>`;
+        }
+        for (const pc of pixels) {
+          miniSvg += `<g transform="translate(${pc.x}, ${pc.y}) scale(0.52)">${renderFeatureSVG(pc.feature, pc.dir)}</g>`;
+        }
+
+        html += `
+          <button data-piece-id="${pDef.id}"
+                  class="piece-card ${isPlaced ? 'placed' : ''} ${isSelected ? 'selected' : ''} rounded-2xl p-1.5 lg:p-2 flex flex-col items-center justify-between cursor-pointer relative text-left">
+            <div class="w-full flex items-center justify-between px-0.5">
+              <span class="text-[10px] lg:text-[11px] font-black text-amber-950 truncate">${pDef.name}</span>
+              ${isPlaced ? '<span class="text-[9px] font-bold text-amber-800 shrink-0">✓</span>' : `<span class="text-[9px] font-bold px-1 rounded bg-amber-900/10 text-amber-900 shrink-0">${pDef.cells.length}</span>`}
+            </div>
+            <svg viewBox="${vbX} ${vbY} ${vbW} ${vbH}" class="w-full h-12 sm:h-14 lg:h-20 pointer-events-none">
+              ${miniSvg}
+            </svg>
+          </button>
+        `;
+      }
+      pieceTray.innerHTML = html;
+
+      pieceTray.querySelectorAll('button[data-piece-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pieceId = btn.dataset.pieceId;
+          if (state.placedPieces[pieceId]) {
+            if (state.placedPieces[pieceId].locked) {
+              showToast('🔒 這是本關初始鎖定的線索拼圖，無法移動！');
+              return;
+            }
+            const prevRot = state.placedPieces[pieceId].rot;
+            delete state.placedPieces[pieceId];
+            state.selectedPieceId = pieceId;
+            state.selectedRot = prevRot;
+            renderBoard();
+            renderPieceTray();
+            return;
+          }
+
+          if (state.selectedPieceId === pieceId) {
+            state.selectedRot = (state.selectedRot + 1) % 6;
+          } else {
+            state.selectedPieceId = pieceId;
+            state.selectedRot = 0;
+          }
+          renderPieceTray();
+          renderPreview();
+        });
+      });
+
+      // 自動將選取中的卡片捲動到手機橫向列可視中央
+      const selectedCard = pieceTray.querySelector('.piece-card.selected');
+      if (selectedCard && window.innerWidth < 1024) {
+        selectedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+
+    function initHitLayer() {
+      let html = '';
+      for (const h of BOARD_HEXES) {
+        const { x, y } = axialToPixel(h.q, h.r);
+        const pts = getHexPoints(x, y, HEX_SIZE + 2);
+        html += `
+          <polygon data-q="${h.q}" data-r="${h.r}" points="${pts}"
+                   fill="transparent" stroke="none" class="hex-hit cursor-pointer"/>
+        `;
+      }
+      hitLayer.innerHTML = html;
+
+      hitLayer.querySelectorAll('.hex-hit').forEach(poly => {
+        const q = Number(poly.dataset.q);
+        const r = Number(poly.dataset.r);
+
+        poly.addEventListener('mouseenter', () => {
+          state.hoverHex = { q, r };
+          renderPreview();
+        });
+
+        poly.addEventListener('click', () => {
+          handleBoardHexClick(q, r);
+        });
+      });
+
+      boardSvg.addEventListener('mouseleave', () => {
+        state.hoverHex = null;
+        renderPreview();
+      });
+
+      // 支援手機觸控滑動即時預覽目標格
+      boardSvg.addEventListener('touchstart', (e) => {
+        if (!state.selectedPieceId) return;
+        const touch = e.touches[0];
+        const target = document.elementFromPoint(touch.clientX, touch.clientY);
+        if (target && target.classList && target.classList.contains('hex-hit')) {
+          state.hoverHex = {
+            q: Number(target.dataset.q),
+            r: Number(target.dataset.r)
+          };
+          renderPreview();
+        }
+      }, { passive: true });
+
+      boardSvg.addEventListener('touchmove', (e) => {
+        if (!state.selectedPieceId) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        const target = document.elementFromPoint(touch.clientX, touch.clientY);
+        if (target && target.classList && target.classList.contains('hex-hit')) {
+          state.hoverHex = {
+            q: Number(target.dataset.q),
+            r: Number(target.dataset.r)
+          };
+          renderPreview();
+        }
+      }, { passive: false });
+    }
+
+    function handleBoardHexClick(q, r) {
+      const clickedKey = hexKey(q, r);
+
+      if (state.selectedPieceId) {
+        const pDef = PIECES_DEF.find(p => p.id === state.selectedPieceId);
+        const cells = getTransformedCells(pDef, q, r, state.selectedRot);
+
+        if (!cells.every(c => BOARD_KEYS.has(c.key))) {
+          state.hoverHex = { q, r };
+          renderPreview();
+          showToast('⚠️ 拼圖超出草原邊界囉！點下方旋轉鈕調整角度');
+          return;
+        }
+
+        const occupiedSet = new Set();
+        for (const [pid, placement] of Object.entries(state.placedPieces)) {
+          const opDef = PIECES_DEF.find(p => p.id === pid);
+          for (const c of getTransformedCells(opDef, placement.q, placement.r, placement.rot)) {
+            occupiedSet.add(c.key);
+          }
+        }
+        if (cells.some(c => occupiedSet.has(c.key))) {
+          state.hoverHex = { q, r };
+          renderPreview();
+          showToast('⚠️ 這裡已經有其他拼圖了，不可重疊！');
+          return;
+        }
+
+        state.placedPieces[state.selectedPieceId] = {
+          q,
+          r,
+          rot: state.selectedRot,
+          locked: false
+        };
+        state.movesCount += 1;
+        movesDisplay.textContent = String(state.movesCount);
+
+        const nextUnplaced = PIECES_DEF.find(p => !state.placedPieces[p.id]);
+        state.selectedPieceId = nextUnplaced ? nextUnplaced.id : null;
+        state.selectedRot = 0;
+
+        renderBoard();
+        renderPieceTray();
+        return;
+      }
+
+      for (const [pieceId, placement] of Object.entries(state.placedPieces)) {
+        const pDef = PIECES_DEF.find(p => p.id === pieceId);
+        const cells = getTransformedCells(pDef, placement.q, placement.r, placement.rot);
+        if (cells.some(c => c.key === clickedKey)) {
+          if (placement.locked) {
+            showToast('🔒 這是關卡初始線索，無法移動！');
+            return;
+          }
+          delete state.placedPieces[pieceId];
+          state.selectedPieceId = pieceId;
+          state.selectedRot = placement.rot;
+          state.hoverHex = { q, r };
+          renderBoard();
+          renderPieceTray();
+          showToast(`已拿起「${pDef.name}」，可旋轉或重新放置`);
+          return;
+        }
+      }
+    }
+
+    function loadLevel(idx) {
+      state.currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+      const level = getCurrentLevel();
+      state.placedPieces = {};
+      state.isSolved = false;
+      state.hoverHex = null;
+      state.movesCount = 0;
+      movesDisplay.textContent = '0';
+      startLevelTimer();
+
+      if (level.solution && level.fixedPieces) {
+        for (const pid of level.fixedPieces) {
+          const sol = level.solution[pid];
+          if (sol) {
+            state.placedPieces[pid] = {
+              q: sol.q,
+              r: sol.r,
+              rot: sol.rot,
+              locked: true
+            };
+          }
+        }
+      }
+
+      const firstUnplaced = PIECES_DEF.find(p => !state.placedPieces[p.id]);
+      state.selectedPieceId = firstUnplaced ? firstUnplaced.id : null;
+      state.selectedRot = 0;
+
+      levelSelect.value = String(state.currentLevelIdx);
+      difficultyBadge.textContent = level.difficulty;
+      difficultyBadge.className = `text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full shadow-sm ${level.diffClass}`;
+      document.getElementById('prevLevelBtn').disabled = state.currentLevelIdx === 0;
+      document.getElementById('nextLevelBtn').disabled = state.currentLevelIdx === LEVELS.length - 1;
+
+      renderBoard();
+      renderPieceTray();
+    }
+
+    function renderLevelSelect() {
+      levelSelect.innerHTML = LEVELS.map((lvl, idx) => {
+        const check = state.completedLevels.has(lvl.id) ? '★ ' : '';
+        return `<option value="${idx}">${check}${lvl.title}</option>`;
+      }).join('');
+      levelSelect.value = String(state.currentLevelIdx);
+    }
+
+    function rotateSelected(delta) {
+      if (!state.selectedPieceId) {
+        showToast('請先點選下方一片拼圖再旋轉！');
+        return;
+      }
+      state.selectedRot = (state.selectedRot + delta + 6) % 6;
+      renderPieceTray();
+      renderPreview();
+    }
+
+    function applyHint() {
+      const level = getCurrentLevel();
+      if (!level.solution) return;
+
+      let targetPid = null;
+      for (const pDef of PIECES_DEF) {
+        const pid = pDef.id;
+        const placed = state.placedPieces[pid];
+        const sol = level.solution[pid];
+        if (!placed || placed.q !== sol.q || placed.r !== sol.r || placed.rot !== sol.rot) {
+          if (!placed || !placed.locked) {
+            targetPid = pid;
+            break;
+          }
+        }
+      }
+
+      if (!targetPid) {
+        showToast('所有拼圖都已經在正確位置上囉！');
+        return;
+      }
+
+      const sol = level.solution[targetPid];
+      const solCells = getTransformedCells(PIECES_DEF.find(p => p.id === targetPid), sol.q, sol.r, sol.rot);
+      const solKeys = new Set(solCells.map(c => c.key));
+
+      for (const [otherPid, placement] of Object.entries(state.placedPieces)) {
+        if (placement.locked) continue;
+        const otherCells = getTransformedCells(PIECES_DEF.find(p => p.id === otherPid), placement.q, placement.r, placement.rot);
+        if (otherCells.some(c => solKeys.has(c.key))) {
+          delete state.placedPieces[otherPid];
+        }
+      }
+
+      state.placedPieces[targetPid] = {
+        q: sol.q,
+        r: sol.r,
+        rot: sol.rot,
+        locked: false
+      };
+      state.movesCount += 2;
+      movesDisplay.textContent = String(state.movesCount);
+
+      const nextUnplaced = PIECES_DEF.find(p => !state.placedPieces[p.id]);
+      state.selectedPieceId = nextUnplaced ? nextUnplaced.id : null;
+      state.selectedRot = 0;
+
+      renderBoard();
+      renderPieceTray();
+      const pName = PIECES_DEF.find(p => p.id === targetPid).name;
+      showToast(`💡 已為您擺放「${pName}」的正確位置！`);
+    }
+
+    function computeAggregateStats() {
+      const clearedIds = Object.keys(state.levelRecords);
+      let totalScore = 0;
+      let totalTimeSeconds = 0;
+      let totalMoves = 0;
+
+      for (const lid of clearedIds) {
+        const rec = state.levelRecords[lid];
+        totalScore += rec.score || 0;
+        totalTimeSeconds += rec.bestTime || 0;
+        totalMoves += rec.bestMoves || 0;
+      }
+
+      return {
+        levelsCleared: clearedIds.length,
+        totalScore,
+        totalTimeSeconds,
+        totalMoves
+      };
+    }
+
+    function updateHeaderUserUI() {
+      const displayName = state.nickname || '草原探險家';
+      document.getElementById('headerNickname').textContent = displayName;
+      document.getElementById('headerClearedCount').textContent = String(state.completedLevels.size);
+
+      const stats = computeAggregateStats();
+      document.getElementById('myRankNickname').textContent = displayName;
+      document.getElementById('myRankCleared').textContent = String(stats.levelsCleared);
+      document.getElementById('myRankScore').textContent = stats.totalScore.toLocaleString();
+      document.getElementById('myRankTime').textContent = formatDuration(stats.totalTimeSeconds);
+    }
+
+    async function loadUserProgressFromCloud(user) {
+      if (!user || !db) return;
       try {
-        const snap = await getDoc(doc(db, "players", user.uid));
+        const profileRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'data');
+        const snap = await getDoc(profileRef);
         if (snap.exists()) {
-          const d = snap.data();
-          userProgress.cleared = d.cleared || {};
-          recalcTotals();
+          const data = snap.data();
+          if (data.nickname) state.nickname = data.nickname;
+          if (data.levelRecords) {
+            state.levelRecords = data.levelRecords;
+            state.completedLevels = new Set(Object.keys(data.levelRecords).map(Number));
+          }
+        } else {
+          await syncUserAndLeaderboardToCloud();
         }
+        renderLevelSelect();
+        updateHeaderUserUI();
       } catch (err) {
-        console.warn("讀取玩家進度失敗：", err);
+        console.error('讀取玩家雲端進度失敗:', err);
       }
-      updateHeaderStats();
-    });
-
-    function updateHeaderStats() {
-      if (!currentUser) return;
-      const name = currentUser.displayName || (currentUser.isAnonymous ? "訪客探險家" : currentUser.email.split("@")[0]);
-      document.getElementById("playerBadge").textContent = `👤 ${name}`;
-      document.getElementById("clearedBadge").textContent = `已通關：${Object.keys(userProgress.cleared).length} / ${LEVELS.length}`;
     }
 
-    // 排行榜（按需讀取 + 15 秒冷卻快取）
-    const leaderboardModal = document.getElementById("leaderboardModal");
-    document.getElementById("openLeaderboardBtn").addEventListener("click", () => {
-      leaderboardModal.classList.remove("hidden");
-      fetchLeaderboard(false);
-    });
-    document.getElementById("closeLeaderboardBtn").addEventListener("click", () => {
-      leaderboardModal.classList.add("hidden");
-    });
-    document.getElementById("refreshLeaderboardBtn").addEventListener("click", () => {
-      fetchLeaderboard(true);
-    });
+    async function syncUserAndLeaderboardToCloud() {
+      if (!state.user || !db) return;
+      const uid = state.user.uid;
+      const nickname = state.nickname || state.user.displayName || '草原探險家';
+      const stats = computeAggregateStats();
+      const nowIso = new Date().toISOString();
 
-    async function fetchLeaderboard(force) {
-      const tbody = document.getElementById("leaderboardBody");
-      const now = Date.now();
-      if (!force && leaderboardCache.data && now - leaderboardCache.fetchedAt < 15000) {
-        renderLeaderboardRows(leaderboardCache.data);
-        return;
-      }
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">讀取雲端排行榜中...</td></tr>`;
       try {
-        const q = query(
-          collection(db, "players"),
-          orderBy("clearedCount", "desc"),
-          orderBy("totalScore", "desc"),
-          limit(20)
-        );
-        const snap = await getDocs(q);
-        const rows = [];
-        snap.forEach(d => rows.push(d.data()));
-        leaderboardCache = { data: rows, fetchedAt: Date.now() };
-        renderLeaderboardRows(rows);
+        const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'data');
+        await setDoc(profileRef, {
+          uid,
+          nickname,
+          email: state.user.email || '',
+          levelRecords: state.levelRecords,
+          updatedAt: nowIso
+        }, { merge: true });
+
+        const lbRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', uid);
+        await setDoc(lbRef, {
+          uid,
+          nickname,
+          levelsCleared: stats.levelsCleared,
+          totalScore: stats.totalScore,
+          totalTimeSeconds: stats.totalTimeSeconds,
+          totalMoves: stats.totalMoves,
+          lastUpdated: nowIso
+        }, { merge: true });
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:#b91c1c;">無法載入排行榜（請確認 Firestore 規則與複合索引）：${err.message}</td></tr>`;
+        console.error('同步排行榜失敗:', err);
       }
     }
 
-    function renderLeaderboardRows(rows) {
-      const tbody = document.getElementById("leaderboardBody");
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">尚無通關紀錄，快成為第一位榜首！</td></tr>`;
+    async function recordLevelVictory(levelId, clearSeconds, moves, score) {
+      const key = String(levelId);
+      const prev = state.levelRecords[key];
+
+      const isNewRecord =
+        !prev ||
+        score > (prev.score || 0) ||
+        clearSeconds < (prev.bestTime ?? Infinity) ||
+        moves < (prev.bestMoves ?? Infinity);
+
+      if (!isNewRecord) {
+        updateHeaderUserUI();
         return;
       }
-      tbody.innerHTML = rows.map((r, i) => `
-        <tr>
-          <td><strong>#${i + 1}</strong></td>
-          <td>${escapeHtml(r.nickname || "匿名玩家")}</td>
-          <td>${r.clearedCount || 0} / ${LEVELS.length}</td>
-          <td>${r.totalScore || 0}</td>
-          <td>${r.totalTime || 0}s</td>
-        </tr>
-      `).join("");
+
+      state.levelRecords[key] = {
+        bestTime: prev ? Math.min(prev.bestTime, clearSeconds) : clearSeconds,
+        bestMoves: prev ? Math.min(prev.bestMoves, moves) : moves,
+        score: prev ? Math.max(prev.score, score) : score
+      };
+
+      updateHeaderUserUI();
+      await syncUserAndLeaderboardToCloud();
+      state.lastLeaderboardFetch = 0;
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[s]));
+    async function fetchLeaderboardOnDemand(forceRefresh = false) {
+      if (!state.user || !db) return;
+
+      const now = Date.now();
+      const COOLDOWN_MS = 15000;
+      if (!forceRefresh && state.leaderboardList.length > 0 && now - state.lastLeaderboardFetch < COOLDOWN_MS) {
+        renderLeaderboardTable();
+        return;
+      }
+
+      const tbody = document.getElementById('leaderboardTableBody');
+      if (state.leaderboardList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-amber-800 font-bold">載入全球排行榜資料中...</td>
+          </tr>
+        `;
+      }
+
+      try {
+        const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+        const snapshot = await getDocs(lbCol);
+        const rows = [];
+        snapshot.forEach(docSnap => {
+          rows.push(docSnap.data());
+        });
+
+        rows.sort((a, b) => {
+          if ((b.levelsCleared || 0) !== (a.levelsCleared || 0)) {
+            return (b.levelsCleared || 0) - (a.levelsCleared || 0);
+          }
+          if ((b.totalScore || 0) !== (a.totalScore || 0)) {
+            return (b.totalScore || 0) - (a.totalScore || 0);
+          }
+          return (a.totalTimeSeconds || 999999) - (b.totalTimeSeconds || 999999);
+        });
+
+        state.leaderboardList = rows.slice(0, 20);
+        state.lastLeaderboardFetch = Date.now();
+        renderLeaderboardTable();
+      } catch (error) {
+        console.error('排行榜讀取錯誤:', error);
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-rose-700 font-bold">無法連線至雲端排行榜，請確認 Firebase Firestore 權限設定。</td>
+          </tr>
+        `;
+      }
     }
 
-    // 啟動第一關
-    loadLevel(0);
+    function renderLeaderboardTable() {
+      const tbody = document.getElementById('leaderboardTableBody');
+      if (!state.leaderboardList || state.leaderboardList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-amber-800 font-bold">目前尚無上榜紀錄，快成為第一位通關的探險家吧！</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = state.leaderboardList.map((entry, idx) => {
+        const rank = idx + 1;
+        const isMe = state.user && entry.uid === state.user.uid;
+        let medal = `<span class="font-black text-amber-900">${rank}</span>`;
+        if (rank === 1) medal = '🥇';
+        else if (rank === 2) medal = '🥈';
+        else if (rank === 3) medal = '🥉';
+
+        const rowClass = isMe
+          ? 'bg-emerald-100/90 font-black text-emerald-950'
+          : 'hover:bg-amber-50/90 text-amber-950';
+
+        const safeName = (entry.nickname || '匿名探險家')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+        return `
+          <tr class="${rowClass}">
+            <td class="py-2.5 px-3 text-center text-base">${medal}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold truncate max-w-[140px] sm:max-w-[200px]">${safeName}</span>
+                ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">你</span>' : ''}
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 font-black text-xs">
+                ${entry.levelsCleared || 0} / 10
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-sky-900">
+              ${formatDuration(entry.totalTimeSeconds || 0)}
+            </td>
+            <td class="py-2.5 px-3 text-right font-black text-amber-900">
+              ${(entry.totalScore || 0).toLocaleString()}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLevelSelect();
+      initHitLayer();
+      loadLevel(0);
+
+      let authMode = 'register';
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const nicknameFieldWrap = document.getElementById('nicknameFieldWrap');
+      const authSubmitBtn = document.getElementById('authSubmitBtn');
+      const authErrorBox = document.getElementById('authErrorBox');
+      const authModal = document.getElementById('authModal');
+
+      function showAuthError(msg) {
+        authErrorBox.textContent = msg;
+        authErrorBox.classList.remove('hidden');
+      }
+      function clearAuthError() {
+        authErrorBox.classList.add('hidden');
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        clearAuthError();
+        if (mode === 'register') {
+          tabRegisterBtn.className = 'py-2 rounded-lg font-black text-sm bg-white text-amber-950 shadow-sm transition-all cursor-pointer';
+          tabLoginBtn.className = 'py-2 rounded-lg font-bold text-sm text-amber-800 hover:text-amber-950 transition-all cursor-pointer';
+          nicknameFieldWrap.classList.remove('hidden');
+          authSubmitBtn.textContent = '建立帳號並開始遊戲';
+        } else {
+          tabLoginBtn.className = 'py-2 rounded-lg font-black text-sm bg-white text-amber-950 shadow-sm transition-all cursor-pointer';
+          tabRegisterBtn.className = 'py-2 rounded-lg font-bold text-sm text-amber-800 hover:text-amber-950 transition-all cursor-pointer';
+          nicknameFieldWrap.classList.add('hidden');
+          authSubmitBtn.textContent = '登入帳號並繼續挑戰';
+        }
+      }
+
+      tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+      tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+
+      document.getElementById('authForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAuthError();
+
+        const nicknameInput = document.getElementById('authNicknameInput').value.trim();
+        const email = document.getElementById('authEmailInput').value.trim();
+        const password = document.getElementById('authPasswordInput').value;
+
+        if (!isFirebaseConfigured || !auth) {
+          state.user = { uid: 'local-' + email, email };
+          state.nickname = nicknameInput || email.split('@')[0] || '草原探險家';
+          authModal.classList.add('hidden');
+          authModal.classList.remove('flex');
+          updateHeaderUserUI();
+          startLevelTimer();
+          return;
+        }
+
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = '處理中...';
+
+        try {
+          if (authMode === 'register') {
+            if (!nicknameInput) {
+              showAuthError('請輸入您的探險家暱稱，以便顯示在排行榜上！');
+              authSubmitBtn.disabled = false;
+              authSubmitBtn.textContent = '建立帳號並開始遊戲';
+              return;
+            }
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            await updateProfile(cred.user, { displayName: nicknameInput });
+            state.nickname = nicknameInput;
+            state.user = cred.user;
+            await syncUserAndLeaderboardToCloud();
+          } else {
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            state.user = cred.user;
+            state.nickname = cred.user.displayName || email.split('@')[0];
+          }
+        } catch (err) {
+          console.error('驗證錯誤:', err);
+          let friendlyMsg = '帳號驗證失敗，請檢查輸入資料。';
+          if (err.code === 'auth/email-already-in-use') friendlyMsg = '此電子信箱已被註冊，請切換至「帳號登入」！';
+          else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') friendlyMsg = '電子信箱或密碼不正確，請重新確認。';
+          else if (err.code === 'auth/weak-password') friendlyMsg = '密碼強度不足，請設定至少 6 個字元。';
+          else if (err.code === 'auth/operation-not-allowed') friendlyMsg = 'Firebase 尚未啟用 Email/密碼登入功能，請至主控台開啟或使用快速訪客登入。';
+          showAuthError(friendlyMsg);
+        } finally {
+          authSubmitBtn.disabled = false;
+          setAuthMode(authMode);
+        }
+      });
+
+      document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+        clearAuthError();
+        if (!isFirebaseConfigured || !auth) {
+          state.user = { uid: 'local-google-user', email: 'explorer@gmail.com' };
+          state.nickname = 'Google 探險家';
+          authModal.classList.add('hidden');
+          updateHeaderUserUI();
+          startLevelTimer();
+          return;
+        }
+        try {
+          const provider = new GoogleAuthProvider();
+          const cred = await signInWithPopup(auth, provider);
+          state.user = cred.user;
+          state.nickname = cred.user.displayName || 'Google 探險家';
+        } catch (err) {
+          console.error('Google 登入失敗:', err);
+          showAuthError('Google 登入視窗已關閉或網域尚未加入授權清單，請改用 Email 註冊或快速訪客登入。');
+        }
+      });
+
+      document.getElementById('guestSignInBtn').addEventListener('click', async () => {
+        clearAuthError();
+        const customNick = document.getElementById('authNicknameInput').value.trim();
+        const guestName = customNick || `草原訪客#${Math.floor(1000 + Math.random() * 9000)}`;
+
+        if (!isFirebaseConfigured || !auth) {
+          state.user = { uid: 'local-guest-' + Date.now() };
+          state.nickname = guestName;
+          authModal.classList.add('hidden');
+          updateHeaderUserUI();
+          startLevelTimer();
+          return;
+        }
+
+        try {
+          let cred;
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            cred = await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            cred = await signInAnonymously(auth);
+          }
+          state.user = cred.user;
+          state.nickname = guestName;
+          await syncUserAndLeaderboardToCloud();
+        } catch (err) {
+          console.error('訪客登入失敗:', err);
+          showAuthError('無法建立訪客連線，請檢查網路狀態或 Firebase 設定。');
+        }
+      });
+
+      if (isFirebaseConfigured && auth) {
+        onAuthStateChanged(auth, async (user) => {
+          if (user) {
+            state.user = user;
+            if (!state.nickname) {
+              state.nickname = user.displayName || (user.email ? user.email.split('@')[0] : `探險家#${user.uid.slice(0, 4)}`);
+            }
+            authModal.classList.add('hidden');
+            authModal.classList.remove('flex');
+            updateHeaderUserUI();
+            startLevelTimer();
+            await loadUserProgressFromCloud(user);
+          } else {
+            state.user = null;
+            state.levelRecords = {};
+            state.completedLevels = new Set();
+            state.leaderboardList = [];
+            state.lastLeaderboardFetch = 0;
+            stopLevelTimer();
+            authModal.classList.remove('hidden');
+            authModal.classList.add('flex');
+          }
+        });
+      }
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        stopLevelTimer();
+        if (isFirebaseConfigured && auth && auth.currentUser) {
+          await signOut(auth);
+        }
+        state.user = null;
+        state.nickname = '';
+        state.levelRecords = {};
+        state.completedLevels = new Set();
+        state.leaderboardList = [];
+        state.lastLeaderboardFetch = 0;
+        renderLevelSelect();
+        loadLevel(0);
+        authModal.classList.remove('hidden');
+        authModal.classList.add('flex');
+        showToast('已登出帳號，請重新登入或建立新帳號');
+      });
+
+      const leaderboardModal = document.getElementById('leaderboardModal');
+      const openLeaderboard = () => {
+        updateHeaderUserUI();
+        renderLeaderboardTable();
+        leaderboardModal.classList.remove('hidden');
+        leaderboardModal.classList.add('flex');
+        fetchLeaderboardOnDemand(false);
+      };
+      document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
+      document.getElementById('victoryLeaderboardBtn').addEventListener('click', () => {
+        document.getElementById('victoryModal').classList.add('hidden');
+        document.getElementById('victoryModal').classList.remove('flex');
+        openLeaderboard();
+      });
+      document.getElementById('closeLeaderboardBtn').addEventListener('click', () => {
+        leaderboardModal.classList.add('hidden');
+        leaderboardModal.classList.remove('flex');
+      });
+      document.getElementById('refreshLeaderboardBtn').addEventListener('click', () => {
+        const elapsed = Date.now() - state.lastLeaderboardFetch;
+        if (elapsed < 15000) {
+          const waitSec = Math.ceil((15000 - elapsed) / 1000);
+          showToast(`⏳ 排行榜剛同步過，請於 ${waitSec} 秒後再重新整理`);
+          return;
+        }
+        fetchLeaderboardOnDemand(true);
+        showToast('🔄 已同步最新全球排行榜');
+      });
+
+      levelSelect.addEventListener('change', (e) => loadLevel(Number(e.target.value)));
+      document.getElementById('prevLevelBtn').addEventListener('click', () => loadLevel(state.currentLevelIdx - 1));
+      document.getElementById('nextLevelBtn').addEventListener('click', () => loadLevel(state.currentLevelIdx + 1));
+
+      document.getElementById('rotateCWBtn').addEventListener('click', () => rotateSelected(1));
+      document.getElementById('rotateCCWBtn').addEventListener('click', () => rotateSelected(-1));
+      document.getElementById('clearSelectBtn').addEventListener('click', () => {
+        state.selectedPieceId = null;
+        renderPieceTray();
+        renderPreview();
+      });
+
+      document.getElementById('resetBtnTop').addEventListener('click', () => {
+        loadLevel(state.currentLevelIdx);
+        showToast('↺ 已重置本關卡');
+      });
+      document.getElementById('hintBtnTop').addEventListener('click', applyHint);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'r' || e.key === 'R' || e.key === ' ') {
+          if (state.selectedPieceId) {
+            e.preventDefault();
+            rotateSelected(e.shiftKey ? -1 : 1);
+          }
+        } else if (e.key === 'Escape') {
+          state.selectedPieceId = null;
+          renderPieceTray();
+          renderPreview();
+        }
+      });
+
+      boardSvg.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (state.selectedPieceId) rotateSelected(1);
+      });
+      boardSvg.addEventListener('wheel', (e) => {
+        if (state.selectedPieceId) {
+          e.preventDefault();
+          rotateSelected(e.deltaY > 0 ? 1 : -1);
+        }
+      }, { passive: false });
+
+      const rulesModal = document.getElementById('rulesModal');
+      document.getElementById('rulesBtn').addEventListener('click', () => {
+        rulesModal.classList.remove('hidden');
+        rulesModal.classList.add('flex');
+      });
+      const closeRules = () => {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      };
+      document.getElementById('closeRulesBtn').addEventListener('click', closeRules);
+      document.getElementById('startPlayBtn').addEventListener('click', closeRules);
+
+      const victoryModal = document.getElementById('victoryModal');
+      const closeVictory = () => {
+        victoryModal.classList.add('hidden');
+        victoryModal.classList.remove('flex');
+      };
+      document.getElementById('closeVictoryBtn').addEventListener('click', closeVictory);
+      document.getElementById('victoryNextBtn').addEventListener('click', () => {
+        closeVictory();
+        if (state.currentLevelIdx < LEVELS.length - 1) {
+          loadLevel(state.currentLevelIdx + 1);
+        } else {
+          showToast('🏆 恭喜您已全破全部 10 道關卡！');
+        }
+      });
+    });
   </script>
 </body>
 </html>
