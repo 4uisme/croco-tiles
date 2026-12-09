@@ -797,17 +797,19 @@
       });
     }
 
+    // 關卡設計說明：「巨石與灌木」可以整片調頭、「長鼻大象 A／B」形狀相同可互換，
+    // 若不鎖定它們就一定會出現第二組解，所以每關都鎖定巨石與其中一隻大象，確保答案唯一。
     const LEVELS = [
-      { id: 1, title: '第 1 關：初探草原', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'ele1', 'gir1'] },
-      { id: 2, title: '第 2 關：雙池分界', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'ele2', 'rock1'] },
-      { id: 3, title: '第 3 關：綠洲水源', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'gir2', 'ele3'] },
-      { id: 4, title: '第 4 關：蜿蜒河道', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'ele1'] },
-      { id: 5, title: '第 5 關：三潭映月', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', water: [], solution: null, fixedPieces: ['ele2', 'gir1'] },
-      { id: 6, title: '第 6 關：岸邊守望', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', water: [], solution: null, fixedPieces: ['croc', 'rock1'] },
-      { id: 7, title: '第 7 關：迷霧沼澤', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', water: [], solution: null, fixedPieces: ['gir2', 'rock1'] },
-      { id: 8, title: '第 8 關：危機四伏', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', water: [], solution: null, fixedPieces: ['ele3'] },
-      { id: 9, title: '第 9 關：隱匿獵手', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', water: [], solution: null, fixedPieces: ['rock1'] },
-      { id: 10, title: '第 10 關：草原王者', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', water: [], solution: null, fixedPieces: ['gir1'] }
+      { id: 1, title: '第 1 關：初探草原', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', water: ['-1,0', '-2,0', '0,1', '0,2', '1,-2', '2,-1', '2,0'], solution: { croc: { q: -2, r: 0, rot: 0 }, ele1: { q: 0, r: -2, rot: 0 }, ele2: { q: -1, r: 1, rot: 1 }, ele3: { q: 1, r: 1, rot: 1 }, gir1: { q: 1, r: -1, rot: 4 }, gir2: { q: 2, r: -2, rot: 3 }, rock1: { q: 0, r: 2, rot: 4 } }, fixedPieces: ['croc', 'ele1', 'rock1'] },
+      { id: 2, title: '第 2 關：雙池分界', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', water: ['-1,-1', '-1,1', '-1,2', '1,-2', '1,0', '2,-2', '2,0'], solution: { croc: { q: -1, r: 1, rot: 1 }, ele1: { q: -2, r: 0, rot: 5 }, ele2: { q: 0, r: 1, rot: 0 }, ele3: { q: 2, r: -1, rot: 0 }, gir1: { q: 0, r: -1, rot: 3 }, gir2: { q: 0, r: -2, rot: 2 }, rock1: { q: 2, r: 0, rot: 3 } }, fixedPieces: ['croc', 'ele2', 'rock1'] },
+      { id: 3, title: '第 3 關：綠洲水源', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', water: ['-1,0', '-1,1', '0,1', '0,2', '1,-2', '1,0', '2,-2'], solution: { croc: { q: 1, r: -2, rot: 2 }, ele1: { q: -2, r: 1, rot: 5 }, ele2: { q: -1, r: 2, rot: 5 }, ele3: { q: 1, r: 1, rot: 1 }, gir1: { q: 0, r: 0, rot: 1 }, gir2: { q: 2, r: -1, rot: 4 }, rock1: { q: -1, r: -1, rot: 2 } }, fixedPieces: ['gir2', 'ele2', 'rock1'] },
+      { id: 4, title: '第 4 關：蜿蜒河道', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', water: ['-1,0', '-1,2', '-2,1', '-2,2', '0,-2', '0,1', '1,1', '2,-1', '2,-2'], solution: { croc: { q: 2, r: -2, rot: 2 }, ele1: { q: 2, r: 0, rot: 2 }, ele2: { q: 0, r: 2, rot: 4 }, ele3: { q: -1, r: -1, rot: 4 }, gir1: { q: -1, r: 1, rot: 3 }, gir2: { q: 0, r: -1, rot: 4 }, rock1: { q: -2, r: 1, rot: 1 } }, fixedPieces: ['ele1', 'rock1'] },
+      { id: 5, title: '第 5 關：三潭映月', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', water: ['-1,-1', '-1,2', '-2,1', '0,-1', '0,1', '1,0', '2,-2', '2,0'], solution: { croc: { q: -1, r: -1, rot: 1 }, ele1: { q: 2, r: -1, rot: 2 }, ele2: { q: 0, r: 2, rot: 4 }, ele3: { q: 1, r: -2, rot: 5 }, gir1: { q: -1, r: 1, rot: 1 }, gir2: { q: -2, r: 2, rot: 0 }, rock1: { q: 2, r: 0, rot: 3 } }, fixedPieces: ['ele1', 'rock1'] },
+      { id: 6, title: '第 6 關：岸邊守望', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', water: ['-1,-1', '-1,0', '-2,1', '-2,2', '0,1', '1,-1', '1,1', '2,-1'], solution: { croc: { q: 1, r: -1, rot: 4 }, ele1: { q: -2, r: 0, rot: 5 }, ele2: { q: 0, r: -1, rot: 3 }, ele3: { q: -1, r: 2, rot: 2 }, gir1: { q: 1, r: 0, rot: 1 }, gir2: { q: -1, r: 1, rot: 2 }, rock1: { q: 2, r: 0, rot: 2 } }, fixedPieces: ['ele1', 'rock1'] },
+      { id: 7, title: '第 7 關：迷霧沼澤', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', water: ['-1,0', '-1,2', '-2,0', '-2,1', '0,-2', '0,0', '0,2', '1,-2', '1,0', '1,1', '2,-1'], solution: { croc: { q: 0, r: -2, rot: 1 }, ele1: { q: 2, r: 0, rot: 2 }, ele2: { q: 2, r: -2, rot: 2 }, ele3: { q: 0, r: 1, rot: 3 }, gir1: { q: -1, r: 1, rot: 1 }, gir2: { q: -2, r: 2, rot: 0 }, rock1: { q: -1, r: 0, rot: 3 } }, fixedPieces: ['ele2', 'rock1'] },
+      { id: 8, title: '第 8 關：危機四伏', difficulty: '專家 EXPERT', diffClass: 'bg-amber-600 text-white', water: ['-1,0', '-1,2', '-2,2', '0,-2', '0,0', '1,-1', '1,-2', '1,1', '2,-1', '2,0'], solution: { croc: { q: -2, r: 2, rot: 4 }, ele1: { q: 2, r: -2, rot: 1 }, ele2: { q: 1, r: 0, rot: 5 }, ele3: { q: -1, r: -1, rot: 4 }, gir1: { q: 0, r: 1, rot: 0 }, gir2: { q: 0, r: -1, rot: 4 }, rock1: { q: 0, r: 2, rot: 5 } }, fixedPieces: ['ele1', 'rock1'] },
+      { id: 9, title: '第 9 關：隱匿獵手', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', water: ['-1,0', '-1,1', '-2,2', '0,-1', '0,0', '0,2', '1,-2', '1,1', '2,-1'], solution: { croc: { q: 1, r: 1, rot: 4 }, ele1: { q: -2, r: 1, rot: 5 }, ele2: { q: 0, r: -2, rot: 1 }, ele3: { q: -1, r: 2, rot: 2 }, gir1: { q: 1, r: -1, rot: 4 }, gir2: { q: 2, r: -2, rot: 3 }, rock1: { q: -2, r: 0, rot: 0 } }, fixedPieces: ['ele1', 'rock1'] },
+      { id: 10, title: '第 10 關：草原王者', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', water: ['-1,-1', '-1,0', '-1,2', '-2,2', '0,0', '0,1', '1,-2', '2,-1', '2,0'], solution: { croc: { q: 2, r: -1, rot: 3 }, ele1: { q: 0, r: 2, rot: 3 }, ele2: { q: -2, r: 0, rot: 0 }, ele3: { q: -1, r: 1, rot: 4 }, gir1: { q: 0, r: -1, rot: 3 }, gir2: { q: 0, r: -2, rot: 2 }, rock1: { q: 1, r: 0, rot: 0 } }, fixedPieces: ['ele1', 'rock1'] }
     ];
 
     function computePonds(waterSet) {
@@ -970,7 +972,9 @@
 
     // 每關的池塘佈局不可重複：若產生出和前面關卡相同的佈局，就換下一個種子重新產生
     const usedWaterLayouts = new Set();
+    // 每關的池塘、答案與鎖定拼塊已預先算好並驗證「只有唯一解」；只有沒提供答案的關卡才會臨時產生
     LEVELS.forEach((lvl, index) => {
+      if (lvl.solution && lvl.water.length) return;
       let seed = index * 11 + 3;
       let generated = solveTilingAndWater(seed);
       for (let tries = 0; generated && tries < 60; tries++) {
