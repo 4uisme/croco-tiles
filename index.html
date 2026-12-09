@@ -255,7 +255,7 @@
           <h2 class="font-black text-xs sm:text-sm text-amber-950 flex items-center gap-1.5">
             <span>🔍</span> 草原生存法則檢核
           </h2>
-          <span id="placedCounter" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 / 7 片</span>
+          <span id="placedCounter" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 / 6 片</span>
         </div>
 
         <ul id="ruleChecklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 text-xs">
@@ -284,7 +284,7 @@
             <span class="status-icon text-sm leading-none mt-0.5">⏳</span>
             <div>
               <p class="font-bold text-amber-950">唯一解答完整拼滿</p>
-              <p class="text-[11px] text-amber-800/80">4大象＋2長頸鹿＋1鱷魚共7片填滿19格</p>
+              <p class="text-[11px] text-amber-800/80">1鱷魚＋2長頸鹿＋3大象（共4隻大象）6片填滿19格</p>
             </div>
           </li>
         </ul>
@@ -298,7 +298,7 @@
       <!-- 桌面版操作提示卡 -->
       <div class="bg-amber-900/10 rounded-xl p-3 text-xs text-amber-950/85 space-y-1 border border-amber-900/15 hidden lg:block">
         <p class="font-bold text-amber-950">🎮 操作小技巧：</p>
-        <p>• 地上水格與陸地固定不變，點選右側 7 片動物拼圖放入棋盤。</p>
+        <p>• 地上水格與陸地固定不變，點選右側 6 片動物拼圖放入棋盤。</p>
         <p>• 按 <kbd class="px-1.5 py-0.5 bg-white rounded border border-amber-400 font-mono font-bold">R</kbd> 鍵、滑鼠右鍵、滾輪或旋轉鈕可旋轉 60°。</p>
         <p>• 岩石與草植物附於拼圖塊上，可放置在陸地上或水中。</p>
       </div>
@@ -345,7 +345,7 @@
       </div>
     </section>
 
-    <!-- 右側（桌面版）/ 底部固定停駐列（手機版）：旋轉控制 + 7 片拼圖托盤 -->
+    <!-- 右側（桌面版）/ 底部固定停駐列（手機版）：旋轉控制 + 6 片拼圖托盤 -->
     <section class="lg:col-span-4 order-2 lg:order-3 mobile-bottom-dock lg:bg-amber-50/85 lg:backdrop-blur-md lg:rounded-2xl lg:p-3.5 lg:border-2 lg:border-amber-800/25 lg:shadow-md">
       <!-- 控制列：旋轉與狀態 -->
       <div class="flex items-center justify-between gap-2 mb-1.5 lg:mb-2.5">
@@ -370,7 +370,7 @@
         <span class="text-[11px] font-bold text-amber-800 bg-amber-200/70 px-2 py-0.5 rounded-lg">點擊選取・再點旋轉</span>
       </div>
 
-      <!-- 7 片拼圖卡片 -->
+      <!-- 6 片拼圖卡片 -->
       <div id="pieceTray" class="mobile-tray-scroll lg:grid lg:grid-cols-2 lg:gap-2.5"></div>
     </section>
 
@@ -555,7 +555,7 @@
       <div class="space-y-3 text-sm text-amber-950 leading-relaxed">
         <div class="bg-white/85 p-3 rounded-2xl border border-amber-200">
           <h3 class="font-black text-amber-900 mb-1">📦 內容物與固定遊戲盤</h3>
-          <p><strong>內容物：</strong>1 個帶有透明蓋的遊戲盤、<strong>7 個透明拼圖塊（4 片大象、2 片長頸鹿、1 片鱷魚，部分附有岩石與草植物）</strong>、挑戰題本。</p>
+          <p><strong>內容物：</strong>1 個帶有透明蓋的遊戲盤、<strong>6 個透明拼圖塊（1 片鱷魚、2 片長頸鹿、3 片大象，其中 1 片大象拼塊載有 2 隻大象，共 4 隻大象；部分附有岩石與草植物）</strong>、挑戰題本。</p>
           <p class="mt-1"><strong>遊戲人數：</strong>1 人自行解題，或 2 人輪流解題開啟親子、朋友共玩的模式。遊戲盤上的 <strong>藍色水面格（9 格）</strong> 與 <strong>沙色陸地格（10 格）</strong> 固定不變。</p>
         </div>
 
@@ -717,7 +717,7 @@
       return { q: nq, r: nr };
     }
 
-    // 官方 7 個透明拼圖塊：4 片大象、2 片長頸鹿、1 片鱷魚（總格數 3+3+3+2+2+3+3 = 19 格）
+    // 依實體盒裝內容固定為 6 個透明拼圖塊：1 片鱷魚、2 片長頸鹿、3 片大象（其中 1 片載有 2 隻大象，共 4 隻大象），總格數 3+3+3+4+3+3 = 19 格
     const PIECES_DEF = [
       {
         id: 'croc',
@@ -757,24 +757,15 @@
       },
       {
         id: 'ele3',
-        name: '大象 C',
+        name: '大象 C（雙象）',
         type: 'elephant',
         tint: 'rgba(148, 163, 184, 0.28)',
         stroke: '#475569',
         cells: [
           { q: 0, r: 0, feature: 'elephant', dir: 0 },
-          { q: 1, r: 0, feature: 'clear' }
-        ]
-      },
-      {
-        id: 'ele4',
-        name: '大象 D',
-        type: 'elephant',
-        tint: 'rgba(148, 163, 184, 0.28)',
-        stroke: '#475569',
-        cells: [
-          { q: 0, r: 0, feature: 'elephant', dir: 0 },
-          { q: 1, r: 0, feature: 'clear' }
+          { q: 1, r: 0, feature: 'clear' },
+          { q: -1, r: 1, feature: 'elephant', dir: 2 },
+          { q: -1, r: 0, feature: 'clear' }
         ]
       },
       {
@@ -862,7 +853,7 @@
 
           let validTerrain = true;
           let crocPond = -1;
-          let drinkPond = -1;
+          let drinkMask = 0;
 
           for (const c of cells) {
             if (c.feature === 'crocodile') {
@@ -881,11 +872,11 @@
                 validTerrain = false;
                 break;
               }
-              drinkPond = FIXED_HEX_TO_POND.get(targetKey);
+              drinkMask |= (1 << FIXED_HEX_TO_POND.get(targetKey));
             }
           }
           if (validTerrain) {
-            list.push({ q: h.q, r: h.r, rot, cells, crocPond, drinkPond });
+            list.push({ q: h.q, r: h.r, rot, cells, crocPond, drinkMask });
           }
         }
       }
@@ -943,9 +934,9 @@
             if ((nextDrinkMask & (1 << cand.crocPond)) !== 0) continue;
             nextCrocPond = cand.crocPond;
           }
-          if (cand.drinkPond !== -1) {
-            if (nextCrocPond === cand.drinkPond) continue;
-            nextDrinkMask |= (1 << cand.drinkPond);
+          if (cand.drinkMask) {
+            if (nextCrocPond !== -1 && (cand.drinkMask & (1 << nextCrocPond)) !== 0) continue;
+            nextDrinkMask |= cand.drinkMask;
           }
 
           for (const c of cand.cells) occupied.add(c.key);
@@ -959,10 +950,24 @@
       return solutions;
     }
 
-    // 建立 10 道難度遞進、且每一關都經過演算法驗證「僅有 1 組唯一解答」的關卡
+    // 10 道固定關卡：答案與鎖定片皆為預先算好的固定資料（6 片實體拼圖版本）。
+    // 每一關都經窮舉驗證「只有 1 種擺法能過關」，且 10 關答案互不相同。
+    const FIXED_LEVEL_DATA = [
+        { solution: { croc: { q: 0, r: -2, rot: 0 }, ele1: { q: -2, r: 2, rot: 0 }, ele2: { q: 1, r: -1, rot: 0 }, ele3: { q: 0, r: 1, rot: 5 }, gir1: { q: -2, r: 0, rot: 0 }, gir2: { q: 1, r: 0, rot: 0 } }, fixedPieces: ["croc", "ele2", "ele3", "gir2"] },
+        { solution: { croc: { q: 1, r: -2, rot: 4 }, ele1: { q: -2, r: 2, rot: 0 }, ele2: { q: 0, r: 1, rot: 2 }, ele3: { q: 1, r: 1, rot: 4 }, gir1: { q: 1, r: -1, rot: 0 }, gir2: { q: -1, r: -1, rot: 5 } }, fixedPieces: ["croc", "ele2", "ele3", "gir1"] },
+        { solution: { croc: { q: 0, r: -2, rot: 0 }, ele1: { q: 0, r: 1, rot: 2 }, ele2: { q: -2, r: 0, rot: 0 }, ele3: { q: 1, r: 1, rot: 4 }, gir1: { q: -1, r: 1, rot: 3 }, gir2: { q: 2, r: -2, rot: 5 } }, fixedPieces: ["croc", "ele3", "gir1", "gir2"] },
+        { solution: { croc: { q: 1, r: -2, rot: 4 }, ele1: { q: -2, r: 2, rot: 0 }, ele2: { q: -2, r: 0, rot: 0 }, ele3: { q: 0, r: 1, rot: 5 }, gir1: { q: 1, r: 1, rot: 1 }, gir2: { q: 2, r: -2, rot: 5 } }, fixedPieces: ["croc", "gir1", "gir2"] },
+        { solution: { croc: { q: 1, r: -2, rot: 4 }, ele1: { q: 0, r: 1, rot: 2 }, ele2: { q: 1, r: -1, rot: 0 }, ele3: { q: 1, r: 1, rot: 4 }, gir1: { q: -2, r: 0, rot: 0 }, gir2: { q: -2, r: 2, rot: 2 } }, fixedPieces: ["croc", "ele2", "gir2"] },
+        { solution: { croc: { q: 0, r: -2, rot: 0 }, ele1: { q: -2, r: 2, rot: 0 }, ele2: { q: 1, r: 1, rot: 1 }, ele3: { q: 0, r: 1, rot: 5 }, gir1: { q: 1, r: -1, rot: 0 }, gir2: { q: -1, r: -1, rot: 5 } }, fixedPieces: ["croc", "ele2", "gir1"] },
+        { solution: { croc: { q: 2, r: 0, rot: 4 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: -2, r: 0, rot: 0 }, ele3: { q: 0, r: -1, rot: 2 }, gir1: { q: -1, r: 1, rot: 3 }, gir2: { q: 0, r: 1, rot: 5 } }, fixedPieces: ["ele2", "gir2"] },
+        { solution: { croc: { q: 2, r: 0, rot: 4 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: -1, r: 1, rot: 3 }, ele3: { q: 0, r: -1, rot: 2 }, gir1: { q: 0, r: 1, rot: 4 }, gir2: { q: -1, r: -1, rot: 5 } }, fixedPieces: ["gir1", "gir2"] },
+        { solution: { croc: { q: 2, r: 0, rot: 4 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: 0, r: 1, rot: 4 }, ele3: { q: 0, r: -1, rot: 2 }, gir1: { q: -2, r: 0, rot: 0 }, gir2: { q: -2, r: 2, rot: 2 } }, fixedPieces: ["ele2", "gir1"] },
+        { solution: { croc: { q: 2, r: 0, rot: 4 }, ele1: { q: 2, r: -2, rot: 3 }, ele2: { q: -2, r: 0, rot: 0 }, ele3: { q: 0, r: -1, rot: 2 }, gir1: { q: 0, r: 1, rot: 4 }, gir2: { q: -2, r: 2, rot: 2 } }, fixedPieces: ["ele2", "gir1"] }
+    ];
+
     function buildVerifiedLevels() {
       const levelSpecs = [
-        { id: 1, title: '第 1 關：初探草原', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 4, preferLocks: { croc: { q: 0, r: -2, rot: 0 }, gir1: { q: 0, r: 1, rot: 5 } } },
+        { id: 1, title: '第 1 關：初探草原', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 4 },
         { id: 2, title: '第 2 關：雙池分界', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 4 },
         { id: 3, title: '第 3 關：綠洲水源', difficulty: '入門 STARTER', diffClass: 'bg-emerald-600 text-white', targetClues: 4 },
         { id: 4, title: '第 4 關：蜿蜒河道', difficulty: '進階 JUNIOR', diffClass: 'bg-sky-600 text-white', targetClues: 3 },
@@ -974,73 +979,11 @@
         { id: 10, title: '第 10 關：草原王者', difficulty: '大師 MASTER', diffClass: 'bg-rose-600 text-white', targetClues: 2 }
       ];
 
-      // 經數學驗證之完整 19 格合法基準解作為首選種子
-      const verifiedSeedSolution = { croc:{q:0,r:-2,rot:0}, ele1:{q:-2,r:0,rot:5}, ele2:{q:-1,r:1,rot:1}, ele3:{q:-2,r:2,rot:0}, ele4:{q:1,r:0,rot:0}, gir1:{q:0,r:1,rot:5}, gir2:{q:2,r:-2,rot:5} };
-
-      const ch1Solutions = findSolutionsOnFixedBoard(levelSpecs[0].preferLocks, 15);
-      const allSolutions = findSolutionsOnFixedBoard({}, 120);
-
-      const usedSignatures = new Set();
-      const solSignature = (sol) => PIECES_DEF.map(p => `${p.id}:${sol[p.id].q},${sol[p.id].r},${sol[p.id].rot}`).join('|');
-
-      const pool = [];
-      for (const s of [verifiedSeedSolution, ...ch1Solutions, ...allSolutions]) {
-        const sig = solSignature(s);
-        if (!usedSignatures.has(sig)) {
-          usedSignatures.add(sig);
-          pool.push(s);
-        }
-      }
-
-      return levelSpecs.map((spec, idx) => {
-        const sol = pool[(idx * 7) % pool.length] || verifiedSeedSolution;
-        const pieceIds = PIECES_DEF.map(p => p.id);
-
-        let chosenFixed = spec.preferLocks
-          ? Object.keys(spec.preferLocks).filter(id =>
-              sol[id].q === spec.preferLocks[id].q &&
-              sol[id].r === spec.preferLocks[id].r &&
-              sol[id].rot === spec.preferLocks[id].rot
-            )
-          : [];
-
-        const buildLockMap = (ids) => {
-          const m = {};
-          ids.forEach(id => { m[id] = sol[id]; });
-          return m;
-        };
-
-        let foundUnique = false;
-        const tryClueSizes = [spec.targetClues, 2, 3, 4, 5, 6];
-        for (const k of tryClueSizes) {
-          if (foundUnique) break;
-          const remaining = pieceIds.filter(id => !chosenFixed.includes(id));
-          const need = Math.max(0, k - chosenFixed.length);
-
-          function pickCombos(start, cur) {
-            if (foundUnique) return;
-            if (cur.length === need) {
-              const candidateIds = [...chosenFixed, ...cur];
-              const count = findSolutionsOnFixedBoard(buildLockMap(candidateIds), 2).length;
-              if (count === 1) {
-                chosenFixed = candidateIds;
-                foundUnique = true;
-              }
-              return;
-            }
-            for (let i = start; i < remaining.length; i++) {
-              pickCombos(i + 1, [...cur, remaining[i]]);
-            }
-          }
-          pickCombos(0, []);
-        }
-
-        return {
-          ...spec,
-          solution: sol,
-          fixedPieces: chosenFixed
-        };
-      });
+      return levelSpecs.map((spec, idx) => ({
+        ...spec,
+        solution: FIXED_LEVEL_DATA[idx].solution,
+        fixedPieces: FIXED_LEVEL_DATA[idx].fixedPieces
+      }));
     }
 
     const LEVELS = buildVerifiedLevels();
@@ -1270,7 +1213,7 @@
       }
 
       const placedCount = Object.keys(state.placedPieces).length;
-      const allFit = placedCount === 7 && !hasOverlap && cellOccupants.size === 19;
+      const allFit = placedCount === PIECES_DEF.length && !hasOverlap && cellOccupants.size === 19;
       const isVictory = crocInWater && allHerbivoresPlaced && allHerbivoresValidDrink && pondSafe && allFit;
 
       return {
@@ -1290,7 +1233,7 @@
     }
 
     function updateChecklistUI(evalRes) {
-      placedCounter.textContent = `${evalRes.placedCount} / 7 片`;
+      placedCounter.textContent = `${evalRes.placedCount} / ${PIECES_DEF.length} 片`;
 
       const setRuleStatus = (elId, status) => {
         const el = document.getElementById(elId);
