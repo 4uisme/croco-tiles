@@ -975,15 +975,7 @@
       ];
 
       // 經數學驗證之完整 19 格合法基準解作為首選種子
-      const verifiedSeedSolution = {
-        croc: { q: 0, r: -2, rot: 0 },
-        ele1: { q: -2, r: 0, rot: 5 },
-        ele2: { q: -1, r: 1, rot: 1 },
-        ele3: { q: 1, r: 0, rot: 0 },
-        ele4: { q: -2, r: 2, rot: 5 },
-        gir1: { q: 0, r: 1, rot: 5 },
-        gir2: { q: 2, r: -2, rot: 5 }
-      };
+      const verifiedSeedSolution = { croc:{q:0,r:-2,rot:0}, ele1:{q:-2,r:0,rot:5}, ele2:{q:-1,r:1,rot:1}, ele3:{q:-2,r:2,rot:0}, ele4:{q:1,r:0,rot:0}, gir1:{q:0,r:1,rot:5}, gir2:{q:2,r:-2,rot:5} };
 
       const ch1Solutions = findSolutionsOnFixedBoard(levelSpecs[0].preferLocks, 15);
       const allSolutions = findSolutionsOnFixedBoard({}, 120);
