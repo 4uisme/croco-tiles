@@ -742,7 +742,8 @@
       return { q: nq, r: nr };
     }
 
-    // 依官方教學影片中的實體拼圖固定為 7 個透明拼圖塊（動物都面向 dir 0，喝水格就是牠面對的相鄰格）：
+    // 依官方教學影片中的實體拼圖固定為 7 個透明拼圖塊（大象、長頸鹿都面向 dir 0，喝水格就是牠面對的相鄰格；
+    // 鱷魚頭朝 dir 3，也就是背對岩石，與實體拼圖相同，鱷魚方向不影響規則）：
     // 鱷魚 3 格（鱷魚＋岩石＋草叢，彎折）、長頸鹿 A 3 格（直線）、長頸鹿 B 2 格、
     // 大象 A 3 格（彎折）、大象 B 3 格（大象 A 的鏡像）、大象 C 3 格（三角）、大象 D 2 格，總格數 19 格
     const PIECES_DEF = [
@@ -753,7 +754,7 @@
         tint: 'rgba(52, 211, 153, 0.24)',
         stroke: '#047857',
         cells: [
-          { q: 0, r: 0, feature: 'crocodile', dir: 0 },
+          { q: 0, r: 0, feature: 'crocodile', dir: 3 },
           { q: 1, r: 0, feature: 'rock' },
           { q: 1, r: 1, feature: 'bush' }
         ]
@@ -1431,6 +1432,7 @@
           break;
         }
       }
+      if (isValidPos && terrainProblem(cells)) isValidPos = false;
 
       let html = pieceShapeSVG(cells, HEX_SIZE, {
         fill: isValidPos ? '#fde047' : '#ef4444',
@@ -1577,6 +1579,15 @@
       }, { passive: false });
     }
 
+    // 放置時就擋下明顯違反地形的擺法：鱷魚只能在水格、大象與長頸鹿只能站在陸地
+    function terrainProblem(cells) {
+      for (const c of cells) {
+        if (c.feature === 'crocodile' && !FIXED_WATER_SET.has(c.key)) return '🐊 鱷魚只能放在藍色水格上！';
+        if ((c.feature === 'elephant' || c.feature === 'giraffe') && FIXED_WATER_SET.has(c.key)) return '🐘 大象和長頸鹿要站在陸地上，不能站在水裡！';
+      }
+      return null;
+    }
+
     function handleBoardHexClick(q, r) {
       const clickedKey = hexKey(q, r);
 
@@ -1602,6 +1613,14 @@
           state.hoverHex = { q, r };
           renderPreview();
           showToast('⚠️ 這裡已經有其他拼圖塊了，不可重疊！');
+          return;
+        }
+
+        const terrainMsg = terrainProblem(cells);
+        if (terrainMsg) {
+          state.hoverHex = { q, r };
+          renderPreview();
+          showToast(terrainMsg);
           return;
         }
 
